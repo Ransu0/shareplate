@@ -26,7 +26,7 @@ export function LoginForm({ next, linkError }: { next?: string; linkError?: bool
         </div>
         {(state?.error || linkError) && (
           <p className="rounded-lg bg-[#fdeeea] p-3 text-sm text-[#8f2f1a]" role="alert">
-            {state?.error ?? "That sign-in link has expired. Sign in with your password or register again."}
+            {state?.error ?? "We couldn't finish signing you in from that link, but your email is probably confirmed. Sign in with your password below. (Email links only complete in the browser you registered in.)"}
           </p>
         )}
         <Button type="submit" size="lg" className="w-full" disabled={pending}>
