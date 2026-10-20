@@ -11,6 +11,7 @@ import { createClient } from "@/lib/supabase/browser";
 import { attachDonationImages, createDonation } from "@/server/actions/donations";
 import type { CategorySlug, StorageRequirement, Unit } from "@/types/domain";
 import { cn } from "@/lib/utils";
+import { PHOTO_TYPES as PHOTO_SIGNATURES, checkFile } from "@/lib/file-signature";
 
 const ALLERGENS = ["wheat", "milk", "eggs", "soy", "peanuts", "tree nuts", "fish", "shellfish"];
 const PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp"];
@@ -63,10 +64,12 @@ export function ListingForm({ defaults }: { defaults: ListingFormDefaults }) {
   };
 
   const toggle = (a: string) => setAllergens((cur) => (cur.includes(a) ? cur.filter((x) => x !== a) : [...cur, a]));
-  const addPhotos = (list: FileList | null) => {
+  const addPhotos = async (list: FileList | null) => {
     const picked = Array.from(list ?? []);
-    const bad = picked.find((f) => !PHOTO_TYPES.includes(f.type) || f.size > 5 * 1024 * 1024);
-    if (bad) return setError(`${bad.name}: use a JPG, PNG or WebP under 5 MB.`);
+    for (const f of picked) {
+      const check = PHOTO_TYPES.includes(f.type) ? await checkFile(f, PHOTO_SIGNATURES, 5 * 1024 * 1024) : { ok: false as const, reason: "isn't a JPG, PNG or WebP" };
+      if (!check.ok) return setError(`${f.name} ${check.reason}. Use a JPG, PNG or WebP under 5 MB.`);
+    }
     setError(null);
     setPhotos((cur) => [...cur, ...picked].slice(0, 6));
   };
@@ -97,11 +100,12 @@ export function ListingForm({ defaults }: { defaults: ListingFormDefaults }) {
           const { error: upErr } = await supabase.storage.from("donation-images").upload(path, file, { contentType: file.type });
           if (!upErr) paths.push(path);
         }
+        if (paths.length < photos.length) photoWarning = "The listing was saved, but some photos didn't upload.";
         if (paths.length) {
           const att = await attachDonationImages({ donationId: res.data.id, paths });
           if (!att.ok) photoWarning = "The listing was saved, but the photos couldn't be attached.";
+          else if (att.data.rejected) photoWarning = `The listing was saved. ${att.data.rejected} photo${att.data.rejected > 1 ? "s weren't" : " wasn't"} a real image file and ${att.data.rejected > 1 ? "were" : "was"} removed.`;
         }
-        if (paths.length < photos.length) photoWarning = "The listing was saved, but some photos didn't upload.";
       }
       setStatus(null);
       setSaved({ id: res.data.id, published: publish, photoWarning });
