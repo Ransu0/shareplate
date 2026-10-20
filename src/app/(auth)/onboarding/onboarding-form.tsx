@@ -8,6 +8,7 @@ import { Input, Label, NativeSelect, Textarea } from "@/components/ui/primitives
 import { createClient } from "@/lib/supabase/browser";
 import { DOCUMENT_TYPES, checkFile } from "@/lib/file-signature";
 import { registerOrganization } from "@/server/actions/organizations";
+import { SignupSteps } from "@/components/shared/signup-steps";
 
 const MAX_BYTES = 10 * 1024 * 1024;
 const ALLOWED = ["application/pdf", "image/jpeg", "image/png"];
@@ -65,6 +66,7 @@ export function OnboardingForm({ userId, initialType, contactName }: { userId: s
     <div>
       <h1 className="text-2xl font-bold">Set up your organization</h1>
       <p className="mt-1 text-sm text-muted-foreground">An administrator reviews these details before you can publish listings or request food.</p>
+      <SignupSteps current={4} />
 
       <form className="mt-8 space-y-4" onSubmit={(e) => { e.preventDefault(); submit(e.currentTarget); }}>
         <div className="space-y-1.5">
