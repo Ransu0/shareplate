@@ -45,7 +45,7 @@ export async function signUp(_prev: AuthFormState, formData: FormData): Promise<
     password: parsed.data.password,
     options: {
       data: { display_name: parsed.data.displayName, intended_org_type: parsed.data.orgType },
-      emailRedirectTo: `${site}/auth/callback?next=/onboarding`,
+      emailRedirectTo: `${site}/auth/confirm?next=/onboarding`,
     },
   });
   if (error) {
