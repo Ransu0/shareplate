@@ -118,9 +118,7 @@ The pieces are all live on the `shareplate` project:
 - Failed sends retry after 5, 10, 20 and 40 minutes and stop after 5 attempts. The claim or pickup
   that created the notification is never affected.
 
-**What's left for you:** create a Resend account (resend.com), make an API key, and paste it into
-Supabase → Edge Functions → Secrets as `RESEND_API_KEY`. Until then the worker answers 503 and
-emails wait in the queue.
+`RESEND_API_KEY` is set (2026-10-21), so emails go out within a minute of the event.
 
 Optional secrets: `EMAIL_FROM` (defaults to `SharePlate <onboarding@resend.dev>`, Resend's test
 sender, which only delivers to your own Resend account email until you verify a domain) and
