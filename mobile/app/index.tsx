@@ -11,17 +11,13 @@ export default function IndexScreen() {
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => setSession(data.session));
-
-    const { data } = supabase.auth.onAuthStateChange((_event, nextSession) => {
-      setSession(nextSession);
-    });
-
+    const { data } = supabase.auth.onAuthStateChange((_event, nextSession) => setSession(nextSession));
     return () => data.subscription.unsubscribe();
   }, []);
 
   useEffect(() => {
     if (session === undefined) return;
-    router.replace(session ? "/home" : "/login");
+    router.replace(session ? "/(tabs)/home" : "/login");
   }, [session]);
 
   return (
@@ -32,10 +28,5 @@ export default function IndexScreen() {
 }
 
 const styles = StyleSheet.create({
-  center: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: colors.background,
-  },
+  center: { flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: colors.background },
 });
