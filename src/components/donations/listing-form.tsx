@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState, useTransition } from "react";
-import { CheckCircle2, ImagePlus, Loader2, Wand2, X } from "lucide-react";
+import { CheckCircle2, ImagePlus, Loader2, Sparkles, Wand2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, Input, Label, NativeSelect, Textarea } from "@/components/ui/primitives";
 import { FoodArt } from "@/components/shared/food-art";
@@ -51,9 +51,10 @@ export function ListingForm({ defaults }: { defaults: ListingFormDefaults }) {
   const [status, setStatus] = useState<string | null>(null);
   const [saved, setSaved] = useState<null | { id: string; published: boolean; photoWarning?: string }>(null);
   const [pending, startTransition] = useTransition();
+  const [ai, setAi] = useState<{ state: "idle" | "loading" } & { generationId: string | null; note: string | null }>({ state: "idle", generationId: null, note: null });
+  const [reviewed, setReviewed] = useState(false);
 
-  /* Template suggestion built from the facts entered above. The AI-assisted
-     version (plan P6) will run on the server and still need the donor's review. */
+  /* Template suggestion built from the facts entered above: the non-AI fallback. */
   const suggest = () => {
     const cat = CATEGORIES.find((c) => c.slug === category)!.name.toLowerCase();
     const keep = { "room-temp": "at room temperature", chilled: "chilled", frozen: "frozen", "hot-holding": "hot (above 60 °C)" }[storage];
@@ -61,6 +62,33 @@ export function ListingForm({ defaults }: { defaults: ListingFormDefaults }) {
       `${title || "Surplus food"} from today: ${qty} ${unit} available (${cat}). Packed and ready for collection; keep ${keep} and serve the same day.` +
         (allergens.length ? ` Contains: ${allergens.join(", ")}.` : " No known allergens declared.")
     );
+  };
+
+  /* AI draft from the server route. Only food facts are sent; the donor reviews the result. */
+  const draftWithAi = async () => {
+    if (title.trim().length < 3) return setError("Add a title first so the draft has something to describe.");
+    setError(null);
+    setAi((a) => ({ ...a, state: "loading", note: null }));
+    try {
+      const res = await fetch("/api/ai/listing-draft", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ orgId: defaults.orgId, facts: { title, category, quantity: qty, unit, storage, allergens, donorNotes: "" } }),
+      });
+      const body = (await res.json()) as { ok: true; description: string; generationId: string } | { ok: false; code: string; error: string };
+      if (body.ok) {
+        setDesc(body.description);
+        setReviewed(false);
+        setAi({ state: "idle", generationId: body.generationId, note: null });
+      } else if (body.code === "ai_unavailable") {
+        suggest();
+        setAi({ state: "idle", generationId: null, note: "AI drafts aren't set up yet, so this is a template built from your details." });
+      } else {
+        setAi({ state: "idle", generationId: null, note: body.error });
+      }
+    } catch {
+      setAi({ state: "idle", generationId: null, note: "Couldn't reach the AI service. Write the description yourself or use the template." });
+    }
   };
 
   const toggle = (a: string) => setAllergens((cur) => (cur.includes(a) ? cur.filter((x) => x !== a) : [...cur, a]));
@@ -78,6 +106,7 @@ export function ListingForm({ defaults }: { defaults: ListingFormDefaults }) {
     setError(null);
     if (title.trim().length < 3) return setError("Give the listing a title (at least 3 characters).");
     if (publish && !desc.trim()) return setError("Add a short description before publishing.");
+    if (publish && ai.generationId && !reviewed) return setError("Tick the box to confirm you've checked the AI draft.");
     if (new Date(end) <= new Date(start)) return setError("The pickup deadline must be after the window opens.");
 
     startTransition(async () => {
@@ -86,6 +115,7 @@ export function ListingForm({ defaults }: { defaults: ListingFormDefaults }) {
         orgId: defaults.orgId, title, description: desc, category, quantity: qty, unit,
         preparedAt: prep ? new Date(prep).toISOString() : null, windowStart: new Date(start).toISOString(), deadline: new Date(end).toISOString(),
         storage, allergens, pickupArea: area, pickupAddress: address, contactName, contactPhone, handlingNotes: notes, publish,
+        aiGenerationId: ai.generationId && reviewed ? ai.generationId : null,
       });
       if (!res.ok) { setStatus(null); return setError(res.error); }
 
@@ -150,12 +180,25 @@ export function ListingForm({ defaults }: { defaults: ListingFormDefaults }) {
             </div>
           </div>
           <div className="space-y-1.5">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <Label htmlFor="desc">Description</Label>
-              <Button type="button" size="sm" variant="secondary" onClick={suggest}><Wand2 /> Suggest from details</Button>
+              <div className="flex gap-2">
+                <Button type="button" size="sm" variant="ghost" onClick={() => { suggest(); setAi({ state: "idle", generationId: null, note: null }); }}><Wand2 /> Use template</Button>
+                <Button type="button" size="sm" variant="secondary" onClick={draftWithAi} disabled={ai.state === "loading"}>
+                  {ai.state === "loading" ? <Loader2 className="animate-spin" /> : <Sparkles />} Draft with AI
+                </Button>
+              </div>
             </div>
-            <Textarea id="desc" value={desc} onChange={(e) => setDesc(e.target.value)} maxLength={2000} placeholder="What's included, how it's packed, anything the recipient should know…" />
-            <p className="text-[11px] text-muted-foreground">Check the suggestion before publishing. You are responsible for the facts in your listing.</p>
+            <Textarea id="desc" value={desc} onChange={(e) => setDesc(e.target.value)} maxLength={2000} placeholder="What's included, how it's packed, anything the recipient should know…" className={cn(ai.generationId && "border-brand-300 bg-brand-50/40")} />
+            {ai.note && <p className="text-xs text-[#9a6200]" role="status">{ai.note}</p>}
+            {ai.generationId ? (
+              <label className="flex items-start gap-2 rounded-lg bg-brand-50 p-3 text-xs text-brand-800">
+                <input id="ai-reviewed" type="checkbox" checked={reviewed} onChange={(e) => setReviewed(e.target.checked)} className="mt-0.5 accent-[var(--brand-600)]" />
+                <span><span className="font-semibold">AI draft. Please check it.</span> I confirm the description matches the food I&apos;m donating. AI can&apos;t confirm food is safe.</span>
+              </label>
+            ) : (
+              <p className="text-[11px] text-muted-foreground">You are responsible for the facts in your listing.</p>
+            )}
           </div>
         </Card>
 

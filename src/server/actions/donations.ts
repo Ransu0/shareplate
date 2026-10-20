@@ -22,6 +22,11 @@ export async function createDonation(input: unknown): Promise<ActionResult<{ id:
     p_handling_notes: v.handlingNotes, p_publish: v.publish,
   });
   if (error || !data) return fromDbError(error);
+  if (v.aiGenerationId) {
+    // Records that a person reviewed the AI draft; a failure here never blocks the listing.
+    const { error: reviewErr } = await supabase.rpc("mark_ai_generation_reviewed", { p_id: v.aiGenerationId, p_donation: data });
+    if (reviewErr) console.error("[ai] could not mark draft reviewed", reviewErr.message);
+  }
   revalidatePath("/donor", "layout");
   revalidatePath("/listings");
   revalidatePath("/");
