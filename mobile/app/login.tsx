@@ -41,7 +41,19 @@ export default function LoginScreen() {
       return;
     }
 
-    router.replace("/home");
+    const { data: auth } = await supabase.auth.getUser();
+    if (!auth.user) {
+      setError("Could not load your account.");
+      return;
+    }
+
+    const { count } = await supabase
+      .from("organization_memberships")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", auth.user.id)
+      .eq("membership_status", "active");
+
+    router.replace((count ?? 0) > 0 ? "/(tabs)/home" : "/onboarding");
   }
 
   return (
@@ -88,12 +100,12 @@ export default function LoginScreen() {
 
         {error ? <Text style={styles.error}>{error}</Text> : null}
 
-        <Pressable disabled={loading} onPress={signIn} style={styles.button}>
-          {loading ? (
-            <ActivityIndicator color="#FFFFFF" />
-          ) : (
-            <Text style={styles.buttonText}>Sign in</Text>
-          )}
+        <Pressable disabled={loading} onPress={() => void signIn()} style={styles.button}>
+          {loading ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.buttonText}>Sign in</Text>}
+        </Pressable>
+
+        <Pressable onPress={() => router.push("/register")} style={styles.registerButton}>
+          <Text style={styles.registerText}>Create a SharePlate account</Text>
         </Pressable>
       </View>
     </KeyboardAvoidingView>
@@ -101,16 +113,8 @@ export default function LoginScreen() {
 }
 
 const styles = StyleSheet.create({
-  page: {
-    flex: 1,
-    justifyContent: "center",
-    padding: 24,
-    backgroundColor: colors.background,
-  },
-  brand: {
-    alignItems: "center",
-    marginBottom: 28,
-  },
+  page: { flex: 1, justifyContent: "center", padding: 24, backgroundColor: colors.background },
+  brand: { alignItems: "center", marginBottom: 28 },
   logoMark: {
     width: 62,
     height: 62,
@@ -120,41 +124,12 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primary,
     marginBottom: 12,
   },
-  logoLeaf: {
-    color: "#FFFFFF",
-    fontSize: 28,
-  },
-  title: {
-    fontSize: 30,
-    fontWeight: "800",
-    color: colors.text,
-  },
-  subtitle: {
-    marginTop: 8,
-    maxWidth: 320,
-    textAlign: "center",
-    color: colors.muted,
-    lineHeight: 20,
-  },
-  card: {
-    padding: 20,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: 20,
-    backgroundColor: colors.surface,
-  },
-  heading: {
-    marginBottom: 18,
-    fontSize: 21,
-    fontWeight: "700",
-    color: colors.text,
-  },
-  label: {
-    marginBottom: 7,
-    fontSize: 13,
-    fontWeight: "600",
-    color: colors.text,
-  },
+  logoLeaf: { color: "#FFFFFF", fontSize: 28 },
+  title: { fontSize: 30, fontWeight: "800", color: colors.text },
+  subtitle: { marginTop: 8, maxWidth: 320, textAlign: "center", color: colors.muted, lineHeight: 20 },
+  card: { padding: 20, borderWidth: 1, borderColor: colors.border, borderRadius: 20, backgroundColor: colors.surface },
+  heading: { marginBottom: 18, fontSize: 21, fontWeight: "700", color: colors.text },
+  label: { marginBottom: 7, fontSize: 13, fontWeight: "600", color: colors.text },
   input: {
     height: 50,
     marginBottom: 15,
@@ -165,20 +140,9 @@ const styles = StyleSheet.create({
     color: colors.text,
     backgroundColor: "#FFFFFF",
   },
-  error: {
-    marginBottom: 12,
-    color: colors.danger,
-  },
-  button: {
-    minHeight: 50,
-    alignItems: "center",
-    justifyContent: "center",
-    borderRadius: 12,
-    backgroundColor: colors.primary,
-  },
-  buttonText: {
-    color: "#FFFFFF",
-    fontSize: 16,
-    fontWeight: "700",
-  },
+  error: { marginBottom: 12, color: colors.danger },
+  button: { minHeight: 50, alignItems: "center", justifyContent: "center", borderRadius: 12, backgroundColor: colors.primary },
+  buttonText: { color: "#FFFFFF", fontSize: 16, fontWeight: "700" },
+  registerButton: { minHeight: 44, marginTop: 10, alignItems: "center", justifyContent: "center" },
+  registerText: { color: colors.primaryDark, fontWeight: "700" },
 });

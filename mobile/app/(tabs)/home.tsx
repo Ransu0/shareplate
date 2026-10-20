@@ -1,3 +1,4 @@
+import { router } from "expo-router";
 import { RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
 
 import { Badge, Button, Card, EmptyState, PageTitle, commonStyles } from "@/components/ui";
@@ -54,7 +55,8 @@ export default function HomeScreen() {
       {!viewer.activeOrg ? (
         <EmptyState
           title="Finish onboarding"
-          body="Create and verify your organization on the SharePlate web app. The mobile app will use the same account automatically."
+          body="Create your donor or recipient organization in the app, then wait for platform verification."
+          action={<Button title="Set up organization" onPress={() => router.push("/onboarding")} />}
         />
       ) : null}
 
