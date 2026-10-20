@@ -45,7 +45,7 @@ export async function signUp(_prev: AuthFormState, formData: FormData): Promise<
     password: parsed.data.password,
     options: {
       data: { display_name: parsed.data.displayName, intended_org_type: parsed.data.orgType },
-      emailRedirectTo: `${site}/auth/callback?next=/onboarding`,
+      emailRedirectTo: `${site}/auth/confirm?next=/onboarding`,
     },
   });
   if (error) {
@@ -53,7 +53,7 @@ export async function signUp(_prev: AuthFormState, formData: FormData): Promise<
   }
   // With email confirmation on (Supabase default) there is no session yet.
   if (!data.session) {
-    return { notice: `We sent a confirmation link to ${parsed.data.email}. Open it to continue setting up your organization.`, email: parsed.data.email };
+    return { notice: `We sent a confirmation link to ${parsed.data.email}.`, email: parsed.data.email };
   }
   redirect(`/onboarding?type=${parsed.data.orgType}`);
 }
