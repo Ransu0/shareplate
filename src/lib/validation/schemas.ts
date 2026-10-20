@@ -54,6 +54,8 @@ export const createDonationSchema = z
     contactPhone: trimmed(30),
     handlingNotes: trimmed(1000),
     publish: z.boolean(),
+    /** Set when the description started as an AI draft the donor then reviewed. */
+    aiGenerationId: uuid.nullable().optional(),
   })
   .refine((v) => new Date(v.deadline) > new Date(v.windowStart), { message: "Deadline must be after the pickup window opens.", path: ["deadline"] });
 

@@ -6,6 +6,7 @@ import { FileUp, Loader2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input, Label, NativeSelect, Textarea } from "@/components/ui/primitives";
 import { createClient } from "@/lib/supabase/browser";
+import { DOCUMENT_TYPES, checkFile } from "@/lib/file-signature";
 import { registerOrganization } from "@/server/actions/organizations";
 
 const MAX_BYTES = 10 * 1024 * 1024;
@@ -19,11 +20,13 @@ export function OnboardingForm({ userId, initialType, contactName }: { userId: s
   const [status, setStatus] = useState<string | null>(null);
   const [pending, start] = useTransition();
 
-  const addFiles = (list: FileList | null) => {
+  const addFiles = async (list: FileList | null) => {
     setError(null);
     const picked = Array.from(list ?? []);
-    const bad = picked.find((f) => !ALLOWED.includes(f.type) || f.size > MAX_BYTES);
-    if (bad) return setError(`${bad.name}: use a PDF, JPG or PNG under 10 MB.`);
+    for (const f of picked) {
+      const check = ALLOWED.includes(f.type) ? await checkFile(f, DOCUMENT_TYPES, MAX_BYTES) : { ok: false as const, reason: "isn't a PDF, JPG or PNG" };
+      if (!check.ok) return setError(`${f.name} ${check.reason}. Use a PDF, JPG or PNG under 10 MB.`);
+    }
     setFiles((cur) => [...cur, ...picked].slice(0, 5));
   };
 

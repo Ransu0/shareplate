@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { type ActionResult, fail, fromDbError, ok } from "@/lib/errors";
 import { firstIssue, registerOrgSchema } from "@/lib/validation/schemas";
 import { ACTIVE_ORG_COOKIE, requireViewer } from "@/server/auth/context";
+import { verifyUploadedFiles } from "@/server/storage-checks";
 
 export async function registerOrganization(input: unknown): Promise<ActionResult<{ orgId: string; home: string }>> {
   const viewer = await requireViewer();
@@ -15,6 +16,10 @@ export async function registerOrganization(input: unknown): Promise<ActionResult
   if (v.documentPaths.some((p) => !p.startsWith(`${viewer.id}/`))) return fail("Upload documents from this account.");
 
   const supabase = await createClient();
+  if (v.documentPaths.length) {
+    const { rejected } = await verifyUploadedFiles(supabase, "verification-documents", v.documentPaths);
+    if (rejected.length) return fail("One of your documents isn't a real PDF, JPG or PNG file, so it was removed. Upload it again.", "invalid_file");
+  }
   const { data, error } = await supabase.rpc("register_organization", {
     p_name: v.name, p_type: v.type, p_city: v.city, p_barangay: v.barangay, p_about: v.about,
     p_address: v.address, p_contact_name: v.contactName, p_contact_phone: v.contactPhone, p_document_paths: v.documentPaths,

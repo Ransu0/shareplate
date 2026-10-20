@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { type ActionResult, fail, fromDbError, ok } from "@/lib/errors";
 import { attachImagesSchema, createDonationSchema, donationStatusSchema, firstIssue, reportListingSchema } from "@/lib/validation/schemas";
 import { requireViewer } from "@/server/auth/context";
+import { verifyUploadedFiles } from "@/server/storage-checks";
 
 export async function createDonation(input: unknown): Promise<ActionResult<{ id: string }>> {
   await requireViewer();
@@ -21,14 +22,20 @@ export async function createDonation(input: unknown): Promise<ActionResult<{ id:
     p_handling_notes: v.handlingNotes, p_publish: v.publish,
   });
   if (error || !data) return fromDbError(error);
+  if (v.aiGenerationId) {
+    // Records that a person reviewed the AI draft; a failure here never blocks the listing.
+    const { error: reviewErr } = await supabase.rpc("mark_ai_generation_reviewed", { p_id: v.aiGenerationId, p_donation: data });
+    if (reviewErr) console.error("[ai] could not mark draft reviewed", reviewErr.message);
+  }
   revalidatePath("/donor", "layout");
   revalidatePath("/listings");
   revalidatePath("/");
   return ok({ id: data });
 }
 
-/** Records photos already uploaded to Storage under "<donationId>/". RLS checks the donor. */
-export async function attachDonationImages(input: unknown): Promise<ActionResult> {
+/** Records photos already uploaded to Storage under "<donationId>/". RLS checks the donor.
+    Each file's content is checked first; files that aren't real images are removed. */
+export async function attachDonationImages(input: unknown): Promise<ActionResult<{ attached: number; rejected: number }>> {
   await requireViewer();
   const parsed = attachImagesSchema.safeParse(input);
   if (!parsed.success) return fail(firstIssue(parsed.error));
@@ -36,12 +43,15 @@ export async function attachDonationImages(input: unknown): Promise<ActionResult
   if (paths.some((p) => !p.startsWith(`${donationId}/`))) return fail("Invalid photo path.");
 
   const supabase = await createClient();
-  const { error } = await supabase
-    .from("donation_images")
-    .insert(paths.map((storage_path, sort_order) => ({ donation_id: donationId, storage_path, sort_order })));
-  if (error) return fromDbError(error);
+  const { good, rejected } = await verifyUploadedFiles(supabase, "donation-images", paths);
+  if (good.length) {
+    const { error } = await supabase
+      .from("donation_images")
+      .insert(good.map((storage_path, sort_order) => ({ donation_id: donationId, storage_path, sort_order })));
+    if (error) return fromDbError(error);
+  }
   revalidatePath(`/listings/${donationId}`);
-  return ok(null);
+  return ok({ attached: good.length, rejected: rejected.length });
 }
 
 export async function updateDonationStatus(input: unknown): Promise<ActionResult<{ status: string }>> {
