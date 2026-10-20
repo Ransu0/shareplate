@@ -63,7 +63,13 @@ export function ViewerProvider({ children }: PropsWithChildren) {
       AsyncStorage.getItem(ACTIVE_ORG_KEY),
     ]);
 
-    const rows = (membershipRows ?? []) as Membership[];
+    const rows: Membership[] = (membershipRows ?? []).map((row: any) => ({
+      role: String(row.role),
+      organization_id: String(row.organization_id),
+      organizations: Array.isArray(row.organizations)
+        ? (row.organizations[0] ?? null)
+        : (row.organizations ?? null),
+    }));
     const preferred = rows.find((m) => m.organization_id === stored) ?? rows[0] ?? null;
 
     setUserId(auth.user.id);

@@ -58,7 +58,9 @@ export async function listOpenDonations(): Promise<DonationRow[]> {
   if (!rows.length) return rows;
 
   const { data: availability } = await supabase.rpc("donation_availability", { p_ids: rows.map((row) => row.id) });
-  const byId = new Map((availability ?? []).map((row: any) => [row.donation_id, Number(row.available)]));
+  const byId = new Map<string, number>(
+    (availability ?? []).map((row: any) => [String(row.donation_id), Number(row.available)] as [string, number]),
+  );
   return rows.map((row) => ({ ...row, available: byId.get(row.id) ?? Number(row.quantity_total) }));
 }
 
