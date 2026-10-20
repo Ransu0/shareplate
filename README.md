@@ -64,13 +64,14 @@ supabase/
     20261020000004_scheduled_jobs.sql    pg_cron expiry job
     20261020000005_public_impact.sql     homepage totals
     20261021000006_reminders_delivery_ai.sql  reminders job, email outbox, AI log + rate limit, upload cleanup
-  functions/deliver-notifications/       email worker (Edge Function, not deployed yet)
+    20261021000007_email_delivery_schedule.sql  every-minute email delivery via pg_net
+  functions/deliver-notifications/       email worker (Edge Function, deployed)
   seed.sql                               fictional donors + listings (already applied)
   tests/db_rules_test.sql                43 rule checks; runs in a transaction and rolls back
   tests/db_reminders_ai_test.sql         18 checks for reminders, outbox and AI rate limit
 ```
 
-All six migrations are applied to the live project. Run the test files from the SQL editor:
+All seven migrations are applied to the live project. Run the test files from the SQL editor:
 each block ends with an error message containing JSON like `{"total": 43, "passed": 43, "failures": []}`.
 That error is deliberate: it rolls back everything the test created.
 
@@ -108,34 +109,26 @@ Restart `npm run dev`. On Vercel, add the same variables in Project → Settings
 
 ## Email notifications
 
-Notifications are already queued with `delivery_status = 'pending'`. The worker in
-`supabase/functions/deliver-notifications` sends them through Resend and is **not deployed**,
-because an email provider is outside the plan's stack and needs your approval first. To turn it on:
+The pieces are all live on the `shareplate` project:
 
-```bash
-supabase secrets set RESEND_API_KEY=re_... EMAIL_FROM="SharePlate <noreply@yourdomain>" \
-  DELIVERY_SECRET=<random string> SITE_URL=https://your-app.vercel.app
-supabase functions deploy deliver-notifications --no-verify-jwt
-```
+- Notifications are queued with `delivery_status = 'pending'` in the same transaction as the event.
+- `pg_cron` calls `trigger_notification_delivery()` every minute; it only calls the worker when something is waiting.
+- The `deliver-notifications` Edge Function checks a shared secret kept in Vault, emails each active
+  member of the target organization separately through Resend, and reports sent / skipped / failed.
+- Failed sends retry after 5, 10, 20 and 40 minutes and stop after 5 attempts. The claim or pickup
+  that created the notification is never affected.
 
-Then schedule it every minute (SQL editor; store the secret in Vault first):
+**What's left for you:** create a Resend account (resend.com), make an API key, and paste it into
+Supabase → Edge Functions → Secrets as `RESEND_API_KEY`. Until then the worker answers 503 and
+emails wait in the queue.
 
-```sql
-create extension if not exists pg_net;
-select vault.create_secret('<same random string>', 'delivery_secret');
-select cron.schedule('shareplate-deliver-notifications', '* * * * *', $$
-  select net.http_post(
-    url := 'https://deazjmnetgtcgswvkcae.supabase.co/functions/v1/deliver-notifications',
-    headers := jsonb_build_object('x-delivery-secret',
-      (select decrypted_secret from vault.decrypted_secrets where name = 'delivery_secret')));
-$$);
-```
+Optional secrets: `EMAIL_FROM` (defaults to `SharePlate <onboarding@resend.dev>`, Resend's test
+sender, which only delivers to your own Resend account email until you verify a domain) and
+`SITE_URL` (link in emails, defaults to `http://localhost:3000`; set it to your Vercel URL later).
 
-Failed sends retry with backoff (5, 10, 20, 40 minutes) and stop after 5 attempts; the claim or
-pickup that created the notification is never affected.
+Push notifications arrive with the mobile app (Expo push) on the same queue.
 
 ## Next steps (plan §15)
 
-- **P5** approve an email provider, deploy the worker above; push notifications arrive with the mobile app
 - **P7** e2e tests (Playwright), parallel-claim load test, monitoring, backups, Vercel deployment
 - Mobile app (Expo) on the same backend
