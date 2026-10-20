@@ -5,12 +5,13 @@
 // never undoes a reservation. It takes a leased batch, sends, and reports each result;
 // failed sends retry with backoff and give up after 5 attempts.
 //
-// NOT DEPLOYED YET. It needs an email provider, which is outside the plan's stack.
-// This version targets Resend's REST API (no SDK). Once approved:
-//   supabase secrets set RESEND_API_KEY=... EMAIL_FROM="SharePlate <noreply@yourdomain>" \
-//     DELIVERY_SECRET=$(openssl rand -hex 24) SITE_URL=https://your-app.vercel.app
-//   supabase functions deploy deliver-notifications --no-verify-jwt
-// then schedule it (see README "Email notifications").
+// Called every minute by pg_cron (migration 0007) with a shared secret kept in Vault.
+// Email goes through Resend's REST API. Secrets / settings:
+//   RESEND_API_KEY  required; until it is set the worker answers 503 and the queue waits
+//   EMAIL_FROM      optional; defaults to Resend's test sender, which can only email the
+//                   Resend account owner until you verify a domain
+//   SITE_URL        optional; link target in emails, defaults to http://localhost:3000
+// Deployed with verify_jwt = false because it checks its own secret.
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
 type Row = { id: string; event_type: string; title: string; body: string; payload: Record<string, unknown>; attempt: number; recipients: string[] };
@@ -39,25 +40,35 @@ function emailHtml(row: Row, site: string): string {
 </div>`;
 }
 
+// One email per person, so members of an organization never see each other's addresses.
+// The idempotency key makes a retry after a partial failure skip people already emailed.
 async function send(row: Row, env: { key: string; from: string; site: string }): Promise<{ ok: true } | { ok: false; error: string }> {
-  const res = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${env.key}`, "Content-Type": "application/json", "Idempotency-Key": `notification-${row.id}` },
-    body: JSON.stringify({ from: env.from, to: row.recipients, subject: row.title, html: emailHtml(row, env.site), text: `${row.title}\n\n${row.body}\n\n${linkFor(row, env.site)}` }),
-  });
-  if (res.ok) return { ok: true };
-  return { ok: false, error: `HTTP ${res.status}: ${(await res.text()).slice(0, 300)}` };
+  for (const to of row.recipients) {
+    const res = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${env.key}`, "Content-Type": "application/json", "Idempotency-Key": `notification-${row.id}-${to.toLowerCase()}` },
+      body: JSON.stringify({ from: env.from, to: [to], subject: row.title, html: emailHtml(row, env.site), text: `${row.title}\n\n${row.body}\n\n${linkFor(row, env.site)}` }),
+    });
+    if (!res.ok) return { ok: false, error: `HTTP ${res.status}: ${(await res.text()).slice(0, 300)}` };
+  }
+  return { ok: true };
 }
 
 Deno.serve(async (req) => {
-  const secret = Deno.env.get("DELIVERY_SECRET");
-  if (!secret || req.headers.get("x-delivery-secret") !== secret) return new Response("Forbidden", { status: 403 });
-
-  const env = { key: Deno.env.get("RESEND_API_KEY") ?? "", from: Deno.env.get("EMAIL_FROM") ?? "", site: Deno.env.get("SITE_URL") ?? "" };
-  if (!env.key || !env.from || !env.site) return new Response("Email provider not configured", { status: 503 });
+  if (req.method !== "POST") return new Response("Method not allowed", { status: 405 });
 
   // Service-role client: only this worker may read the queue (execute is granted to service_role only).
   const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
+  const { data: allowed } = await db.rpc("check_delivery_secret", { p_secret: req.headers.get("x-delivery-secret") ?? "" });
+  if (allowed !== true) return new Response("Forbidden", { status: 403 });
+
+  const env = {
+    key: Deno.env.get("RESEND_API_KEY") ?? "",
+    from: Deno.env.get("EMAIL_FROM") || "SharePlate <onboarding@resend.dev>",
+    site: (Deno.env.get("SITE_URL") || "http://localhost:3000").replace(/\/$/, ""),
+  };
+  if (!env.key) return new Response("Email provider not configured: set RESEND_API_KEY", { status: 503 });
+
   const { data, error } = await db.rpc("claim_notification_batch", { p_limit: 50 });
   if (error) return new Response(`Queue error: ${error.message}`, { status: 500 });
 

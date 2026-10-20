@@ -827,6 +827,7 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      check_delivery_secret: { Args: { p_secret: string }; Returns: boolean }
       claim_notification_batch: {
         Args: { p_limit?: number }
         Returns: {
@@ -1044,6 +1045,7 @@ export type Database = {
         Returns: string
       }
       send_due_reminders: { Args: never; Returns: number }
+      trigger_notification_delivery: { Args: never; Returns: number }
       set_organization_suspension: {
         Args: { p_org: string; p_reason: string; p_suspend: boolean }
         Returns: undefined
