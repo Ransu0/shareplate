@@ -3,24 +3,30 @@
 > Paste this whole file into a new chat (ChatGPT or another assistant) to continue the project.
 > Last updated: 2026-10-21 (Asia/Manila time). Repo: `github.com/alburolowrencejoy/shareplate` (private), branch `main`.
 
-## 1. What SharePlate is
+## 1. Context
 
-A community food rescue and donation platform for the Davao Region, Philippines. Food **donors**
-(bakeries, restaurants, canteens, groceries, event organizers) list surplus food; verified **recipient**
-organizations (charities, shelters, community kitchens, NGOs) request it; donors confirm and hand it
-over; recipients record what they distributed. **Platform admins** verify organizations, moderate
-listings and read the audit log. Impact is reported per unit (kg, servings, packs, liters, pieces), never mixed.
+You wrote the *SharePlate System Architecture Plan (Integrated Web/Mobile UI)*; this repo implements it.
+This file covers only what you can't know from the plan: what was built, the decisions taken along the way,
+and where the code differs from the plan.
 
-The source of truth is the user's document *"SharePlate System Architecture Plan (Integrated Web/Mobile UI)"*.
-Its rules, which the code follows:
-- Modular monolith in Next.js; no microservices.
-- Business rules live on the server and in the database, never only in the UI.
-- Supabase Postgres is authoritative; RLS on every table; Supabase Auth and Storage.
-- Never trust client-supplied roles, organization IDs, statuses, quantities or totals.
-- Transactions, row locks and idempotency keys for claims, pickups and distributions.
-- AI drafts only: labelled, reviewed by a human, server-side key, validated output, with a manual fallback.
-- **Don't add technologies outside the stack without explaining why and asking the user first.**
-- Work in small, tested steps; don't claim something works until it has been run.
+### Decisions and deviations from the plan
+- **Business rules live in Postgres functions**, not in Next.js `server/services`. Each write is one SECURITY DEFINER
+  function that checks the caller, locks rows and writes the audit log in one transaction. Server Actions only
+  validate input (zod) and call that function. `server/repositories` holds reads only; there is no `services/` folder.
+- **No service-role key in the web app.** Every request runs as the signed-in user under RLS. Only the email
+  Edge Function uses the service role.
+- **The `notifications` table is the outbox** (no separate outbox table): rows are written in the business
+  transaction, and a worker delivers them.
+- **Email provider: Resend** (the user approved it). **AI provider: Anthropic** (`claude-haiku-5-5` default).
+- **Pickup address and contact are in a separate table, `donation_private`**, readable only by the donor, admins
+  and recipients with a confirmed claim. This is how the plan's "separate public and private fields" was done.
+- **Organization contacts** likewise live in `organization_contacts`, apart from the public `organizations` row.
+- **Signup order:** account → confirm email → organization details at `/onboarding`, because organizations and
+  documents can only be saved for a signed-in user.
+- **shadcn/ui components are hand-written** in `src/components/ui` (the registry wasn't reachable when they were
+  built); `components.json` is present, so `npx shadcn add` works locally.
+- **Look:** Forkable reference layout with a green palette instead of yellow.
+- **Mobile, the monorepo and Figma have not been started.**
 
 ## 2. Stack
 
@@ -37,8 +43,7 @@ Its rules, which the code follows:
 | Tests | Vitest (unit) + SQL test blocks run against the database |
 | Hosting (planned) | Vercel for web; Expo/EAS for mobile |
 
-Design: Forkable-style layout (bold hero, icon feature row, cards with overlapping avatar, category tabs)
-with a **green** palette instead of yellow. All colors are tokens in `src/app/globals.css` (`--brand-50 … --brand-900`,
+Design tokens: all colors are tokens in `src/app/globals.css` (`--brand-50 … --brand-900`,
 plus `--tomato`, `--amber`, `--lime`, `--sky`). Font: Poppins via `@fontsource/poppins`.
 Food photos fall back to SVG illustrations per category (`src/components/shared/food-art.tsx`).
 
