@@ -86,7 +86,7 @@ export default async function RecipientOverview() {
         </div>
         {suggestions.length ? (
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {suggestions.map((v, i) => <DonationCard key={v.donation.id} view={v} nowIso={nowIso} index={i} />)}
+            {suggestions.map((v) => <DonationCard key={v.donation.id} view={v} nowIso={nowIso} />)}
           </div>
         ) : (
           <p className="rounded-xl border border-dashed bg-white py-10 text-center text-sm text-muted-foreground">Nothing new right now.</p>

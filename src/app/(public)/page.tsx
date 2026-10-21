@@ -85,7 +85,7 @@ export default async function HomePage() {
           </div>
           {latest.length ? (
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {latest.map((v, i) => <DonationCard key={v.donation.id} view={v} nowIso={nowIso} index={i} />)}
+              {latest.map((v) => <DonationCard key={v.donation.id} view={v} nowIso={nowIso} />)}
             </div>
           ) : (
             <p className="rounded-xl border border-dashed py-14 text-center text-sm text-muted-foreground">No food is listed right now. Donors usually post in the late afternoon.</p>

@@ -22,8 +22,8 @@ const CATEGORY_IMAGES = {
   beverages: require("../../assets/mock-food/beverages.jpg"),
 } as const;
 
-function categoryImage(category: string, index = 0) {
-  if (category === "prepared-meals" && index % 2 === 1) {
+function categoryImage(category: string, title: string) {
+  if (category === "prepared-meals" && /\bpancit\b/i.test(title)) {
     return require("../../assets/mock-food/pancit-canton.png");
   }
   return CATEGORY_IMAGES[category as keyof typeof CATEGORY_IMAGES] ?? CATEGORY_IMAGES.packaged;
@@ -160,11 +160,11 @@ export default function ListingsScreen() {
         if (filter === "all") return true;
         const history = ["CANCELLED", "EXPIRED", "COMPLETED"].includes(row.status);
         return filter === "history" ? history : !history;
-      }).map((row, index) => (
+      }).map((row) => (
         <Card key={row.id}>
           <View style={styles.foodArt}>
             <Image
-              source={row.imageUrl ? { uri: row.imageUrl } : categoryImage(row.category, index)}
+              source={row.imageUrl ? { uri: row.imageUrl } : categoryImage(row.category, row.title)}
               style={styles.foodImage}
               resizeMode="cover"
               accessibilityLabel={`${row.category.replace("-", " ")} food image`}

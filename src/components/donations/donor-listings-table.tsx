@@ -67,7 +67,7 @@ export function DonorListingsTable({ views }: { views: DonationView[] }) {
                   <div className="flex items-center gap-3">
                     <span className="relative block size-10 shrink-0 overflow-hidden rounded-lg">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      {imageUrl ? <img src={imageUrl} alt="" className="size-full object-cover" /> : <FoodArt category={d.category} />}
+                      {imageUrl ? <img src={imageUrl} alt="" className="size-full object-cover" /> : <FoodArt category={d.category} title={d.title} />}
                     </span>
                     <Link href={`/listings/${d.id}`} className="font-medium hover:text-brand-700">{d.title}</Link>
                   </div>

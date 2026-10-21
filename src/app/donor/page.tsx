@@ -87,7 +87,7 @@ export default async function DonorOverview() {
                   <TR key={d.id}>
                     <TD>
                       <Link href={`/listings/${d.id}`} className="flex items-center gap-3">
-                        <span className="block size-10 shrink-0 overflow-hidden rounded-lg"><FoodArt category={d.category} /></span>
+                        <span className="block size-10 shrink-0 overflow-hidden rounded-lg"><FoodArt category={d.category} title={d.title} /></span>
                         <span className="font-medium hover:text-brand-700">{d.title}</span>
                       </Link>
                     </TD>

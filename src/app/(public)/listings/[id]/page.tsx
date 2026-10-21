@@ -53,7 +53,7 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
         <div className="grid gap-8 lg:grid-cols-[1fr_360px]">
           <div className="min-w-0 space-y-6">
             <div className="relative h-72 overflow-hidden rounded-2xl sm:h-96">
-              {images[0] ? <Image src={images[0]} alt={d.title} fill sizes="(min-width: 1024px) 66vw, 100vw" className="object-cover" priority /> : <FoodArt category={d.category} />}
+              {images[0] ? <Image src={images[0]} alt={d.title} fill sizes="(min-width: 1024px) 66vw, 100vw" className="object-cover" priority /> : <FoodArt category={d.category} title={d.title} />}
               <span className="absolute left-4 top-4 rounded-full bg-white/95 px-3 py-1 text-xs font-semibold shadow-sm" style={{ color: cat.color }}>{cat.name}</span>
             </div>
             {images.length > 1 && (

@@ -96,7 +96,7 @@ export function ListingsExplorer({ views, nowIso }: { views: DonationView[]; now
         <p className="mb-4 text-xs text-muted-foreground">{filtered.length} listing{filtered.length === 1 ? "" : "s"} accepting requests</p>
         {filtered.length ? (
           <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
-            {filtered.map((v, i) => <DonationCard key={v.donation.id} view={v} nowIso={nowIso} index={i} />)}
+            {filtered.map((v) => <DonationCard key={v.donation.id} view={v} nowIso={nowIso} />)}
           </div>
         ) : (
           <div className="rounded-xl border border-dashed py-16 text-center text-sm text-muted-foreground">

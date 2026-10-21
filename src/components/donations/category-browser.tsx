@@ -24,7 +24,7 @@ export function CategoryBrowser({ views, nowIso }: { views: DonationView[]; nowI
         <TabsContent key={t.slug} value={t.slug} className="mt-8 focus-visible:outline-none">
           {t.items.length ? (
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {t.items.map((v, i) => <DonationCard key={v.donation.id} view={v} nowIso={nowIso} index={i} />)}
+              {t.items.map((v) => <DonationCard key={v.donation.id} view={v} nowIso={nowIso} />)}
             </div>
           ) : (
             <div className="flex flex-col items-center gap-2 rounded-xl border border-dashed py-14 text-center text-sm text-muted-foreground">

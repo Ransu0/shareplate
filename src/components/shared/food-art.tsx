@@ -182,16 +182,14 @@ export const FOOD_FALLBACK: Record<CategorySlug, string> = {
   beverages: "/mock-food/beverages.jpg",
 };
 
-export function FoodArt({ category, className, variant = 0 }: { category: CategorySlug; className?: string; variant?: number }) {
-  const src =
-    category === "prepared-meals" && variant % 2 === 1
-      ? "/mock-food/pancit-canton.png"
-      : FOOD_FALLBACK[category];
+export function FoodArt({ category, title, className }: { category: CategorySlug; title?: string; className?: string }) {
+  const isPancit = category === "prepared-meals" && /\bpancit\b/i.test(title ?? "");
+  const src = isPancit ? "/mock-food/pancit-canton.png" : FOOD_FALLBACK[category];
 
   return (
     <Image
       src={src}
-      alt={category === "prepared-meals" && variant % 2 === 1 ? "Pancit canton" : `${category.replace("-", " ")} food`}
+      alt={isPancit ? "Pancit canton" : `${category.replace("-", " ")} food`}
       width={1024}
       height={576}
       className={cn("h-full w-full object-cover", className)}
