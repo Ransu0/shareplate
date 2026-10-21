@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: eas-preview-android
@@ -63,7 +63,101 @@ jobs:
           eas-version: latest
           token: ${{ secrets.EXPO_TOKEN }}
 
-      - name: Queue Android preview APK on EAS
+      - name: Build Android preview APK on EAS
         if: steps.config.outputs.ready == 'true'
+        id: eas_build
         working-directory: mobile
-        run: eas build --platform android --profile preview --non-interactive --no-wait
+        shell: bash
+        run: |
+          eas build --platform android --profile preview --non-interactive --wait --json > eas-build.json
+
+          node <<'NODE'
+          const fs = require("fs");
+          const raw = fs.readFileSync("eas-build.json", "utf8").trim();
+          const parsed = JSON.parse(raw);
+          const build = Array.isArray(parsed) ? parsed[0] : parsed;
+
+          if (!build?.id) {
+            console.error("Could not find an EAS build ID.");
+            process.exit(1);
+          }
+
+          const detailsUrl =
+            build.buildDetailsPageUrl ||
+            `https://expo.dev/accounts/ransu01s-team/projects/shareplate/builds/${build.id}`;
+
+          const apkUrl = build.artifacts?.buildUrl || "";
+
+          fs.appendFileSync(process.env.GITHUB_OUTPUT, `build_id=${build.id}\n`);
+          fs.appendFileSync(process.env.GITHUB_OUTPUT, `details_url=${detailsUrl}\n`);
+          fs.appendFileSync(process.env.GITHUB_OUTPUT, `apk_url=${apkUrl}\n`);
+          NODE
+
+      - name: Update README with latest Android build
+        if: steps.config.outputs.ready == 'true'
+        shell: bash
+        env:
+          BUILD_ID: ${{ steps.eas_build.outputs.build_id }}
+          BUILD_URL: ${{ steps.eas_build.outputs.details_url }}
+          APK_URL: ${{ steps.eas_build.outputs.apk_url }}
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import os
+
+          readme = Path("README.md")
+          text = readme.read_text(encoding="utf-8")
+
+          start_marker = "<!-- latest-android-build:start -->"
+          end_marker = "<!-- latest-android-build:end -->"
+
+          build_id = os.environ["BUILD_ID"]
+          build_url = os.environ["BUILD_URL"]
+          apk_url = os.environ.get("APK_URL", "")
+
+          lines = [
+              start_marker,
+              "## Latest Android Preview Build",
+              "",
+              f"**Newest EAS build:** [{build_id}]({build_url})",
+          ]
+
+          if apk_url:
+              lines.extend(["", f"**APK:** [Download the latest Android preview APK]({apk_url})"])
+
+          lines.extend([
+              "",
+              "_This section is updated automatically after each successful EAS preview build._",
+              end_marker,
+          ])
+
+          block = "\n".join(lines)
+
+          if start_marker in text and end_marker in text:
+              before = text.split(start_marker, 1)[0].rstrip()
+              after = text.split(end_marker, 1)[1].lstrip()
+              text = before + "\n\n" + block + "\n\n" + after
+          else:
+              first_heading_end = text.find("\n", text.find("# "))
+              if first_heading_end != -1:
+                  text = text[:first_heading_end + 1] + "\n" + block + "\n" + text[first_heading_end + 1:]
+              else:
+                  text = block + "\n\n" + text
+
+          readme.write_text(text, encoding="utf-8")
+          PY
+
+      - name: Commit latest build link
+        if: steps.config.outputs.ready == 'true'
+        shell: bash
+        run: |
+          if git diff --quiet -- README.md; then
+            echo "README already points to this build."
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md
+          git commit -m "docs: update latest Android build [skip ci]"
+          git push origin HEAD:main
