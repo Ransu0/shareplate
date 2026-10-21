@@ -17,7 +17,11 @@
       "bundleIdentifier": "com.shareplate.mobile"
     },
     "android": {
-      "package": "com.shareplate.mobile"
+      "package": "com.shareplate.mobile",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/brand/adaptive-icon.png",
+        "backgroundColor": "#F7FAF8"
+      }
     },
     "extra": {
       "router": {},
@@ -25,6 +29,12 @@
         "projectId": "149059b3-1edc-4db8-bdb0-a9b6b3cfdd70"
       }
     },
-    "owner": "ransu01s-team"
+    "owner": "ransu01s-team",
+    "icon": "./assets/brand/app-icon.png",
+    "splash": {
+      "image": "./assets/brand/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#F7FAF8"
+    }
   }
 }
