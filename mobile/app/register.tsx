@@ -80,7 +80,8 @@ export default function RegisterScreen() {
   return (
     <KeyboardAvoidingView style={commonStyles.screen} behavior={Platform.OS === "ios" ? "padding" : undefined}>
       <ScrollView contentContainerStyle={commonStyles.content} keyboardShouldPersistTaps="handled">
-        <PageTitle title="Create account" subtitle="Choose the organization role this account will use." />
+        <View style={styles.brand}><View style={styles.logoMark}><Text style={styles.logoText}>♧</Text></View><Text style={styles.brandName}>SharePlate</Text></View>
+        <PageTitle title="Create your account" subtitle="Choose how your organization will use SharePlate." />
 
         <Text style={styles.label}>Your name</Text>
         <Field value={displayName} onChangeText={setDisplayName} placeholder="Full name" />
@@ -133,30 +134,34 @@ export default function RegisterScreen() {
 }
 
 const styles = StyleSheet.create({
-  label: { marginTop: 12, fontSize: 13, fontWeight: "700", color: colors.text },
-  roleRow: { flexDirection: "row", gap: 10, marginTop: 8 },
+  label: { marginTop: 16, fontSize: 14, fontWeight: "700", color: colors.text },
+  brand: { flexDirection: "row", alignItems: "center", gap: 10, marginBottom: 26 },
+  logoMark: { width: 40, height: 40, backgroundColor: colors.primary, borderRadius: 14, alignItems: "center", justifyContent: "center" },
+  logoText: { fontSize: 21, fontWeight: "800", color: "#FFFFFF" },
+  brandName: { fontSize: 19, fontWeight: "800", color: colors.text },
+  roleRow: { flexDirection: "row", gap: 12, marginTop: 11 },
   roleCard: {
     flex: 1,
-    minHeight: 112,
-    padding: 14,
+    minHeight: 134,
+    padding: 17,
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: 16,
+    borderRadius: 20,
     backgroundColor: colors.surface,
   },
-  roleCardActive: { borderColor: colors.primary, backgroundColor: "#EAF6ED" },
-  roleTitle: { fontSize: 16, fontWeight: "800", color: colors.text },
+  roleCardActive: { borderColor: colors.primary, backgroundColor: colors.primaryLight },
+  roleTitle: { fontSize: 18, fontWeight: "800", color: colors.text },
   roleTitleActive: { color: colors.primaryDark },
-  roleBody: { marginTop: 6, color: colors.muted, fontSize: 12, lineHeight: 17 },
+  roleBody: { marginTop: 9, color: colors.muted, fontSize: 13, lineHeight: 19 },
   centerPage: { flex: 1, justifyContent: "center", padding: 24, backgroundColor: colors.background },
   successCard: {
     padding: 24,
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: 22,
+    borderRadius: 25,
     backgroundColor: colors.surface,
   },
   successMark: { fontSize: 42, color: colors.primary, fontWeight: "900" },
   successTitle: { marginTop: 8, fontSize: 24, fontWeight: "900", color: colors.text },
-  successBody: { marginTop: 10, marginBottom: 10, color: colors.muted, lineHeight: 20 },
+  successBody: { marginTop: 11, marginBottom: 16, color: colors.muted, fontSize: 14, lineHeight: 22 },
 });
