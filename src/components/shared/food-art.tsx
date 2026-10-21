@@ -174,7 +174,7 @@ const ART: Record<CategorySlug, () => React.ReactElement> = {
 };
 
 export const FOOD_FALLBACK: Record<CategorySlug, string> = {
-  "prepared-meals": "/mock-food/prepared-meals.jpg",
+  "prepared-meals": "/mock-food/chicken-adobo.png",
   bakery: "/mock-food/bakery.jpg",
   produce: "/mock-food/produce.jpg",
   dairy: "/mock-food/dairy.jpg",
@@ -182,11 +182,16 @@ export const FOOD_FALLBACK: Record<CategorySlug, string> = {
   beverages: "/mock-food/beverages.jpg",
 };
 
-export function FoodArt({ category, className }: { category: CategorySlug; className?: string; variant?: number }) {
+export function FoodArt({ category, className, variant = 0 }: { category: CategorySlug; className?: string; variant?: number }) {
+  const src =
+    category === "prepared-meals" && variant % 2 === 1
+      ? "/mock-food/pancit-canton.png"
+      : FOOD_FALLBACK[category];
+
   return (
     <Image
-      src={FOOD_FALLBACK[category]}
-      alt={`${category.replace("-", " ")} food`}
+      src={src}
+      alt={category === "prepared-meals" && variant % 2 === 1 ? "Pancit canton" : `${category.replace("-", " ")} food`}
       width={1024}
       height={576}
       className={cn("h-full w-full object-cover", className)}
