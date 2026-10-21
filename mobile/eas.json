@@ -11,6 +11,11 @@
       "distribution": "internal",
       "android": {
         "buildType": "apk"
+      },
+      "env": {
+        "EXPO_PUBLIC_SUPABASE_URL": "https://deazjmnetgtcgswvkcae.supabase.co",
+        "EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY": "sb_publishable_qfoABXZZeGs1WEWyq_xqkg_gUSVbTQ_",
+        "EXPO_PUBLIC_WEB_URL": "https://shareplate-puce.vercel.app"
       }
     },
     "production": {

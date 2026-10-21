@@ -1,0 +1,69 @@
+name: Android Preview APK (EAS)
+
+# Start a preview build only after the main branch CI checks pass.
+on:
+  workflow_run:
+    workflows: ["SharePlate CI"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: eas-preview-android
+  cancel-in-progress: false
+
+jobs:
+  android-preview:
+    name: Android preview APK
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push' &&
+       github.event.workflow_run.head_branch == 'main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+    steps:
+      - name: Check Expo access token
+        id: config
+        shell: bash
+        run: |
+          if [[ -n "$EXPO_TOKEN" ]]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::EAS APK build skipped. Add the repository Actions secret EXPO_TOKEN to enable builds."
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.config.outputs.ready == 'true'
+        with:
+          # Build exactly the commit that passed CI (not a newer push).
+          ref: ${{ github.event_name == 'workflow_dispatch' && github.sha || github.event.workflow_run.head_sha }}
+
+      - uses: actions/setup-node@v4
+        if: steps.config.outputs.ready == 'true'
+        with:
+          node-version: 22.13.0
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+
+      - name: Install mobile dependencies
+        if: steps.config.outputs.ready == 'true'
+        working-directory: mobile
+        run: npm ci
+
+      - uses: expo/expo-github-action@v8
+        if: steps.config.outputs.ready == 'true'
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      - name: Queue Android preview APK on EAS
+        if: steps.config.outputs.ready == 'true'
+        working-directory: mobile
+        run: eas build --platform android --profile preview --non-interactive --no-wait
