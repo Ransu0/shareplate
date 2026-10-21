@@ -1,5 +1,16 @@
 # SharePlate — Web
 
+<!-- latest-android-build:start -->
+## Latest Android Preview Build
+
+A new APK is generated automatically after successful CI on `main`.
+
+**Latest build:** The link will appear here after the next successful EAS preview build.
+
+_This section is updated automatically after each successful EAS preview build._
+<!-- latest-android-build:end -->
+
+
 Community food rescue platform, built per the *SharePlate System Architecture Plan*.
 Next.js (App Router) + Tailwind + shadcn/ui-style components on **Supabase**
 (PostgreSQL, Auth, Storage, RLS). UI follows the Forkable reference with a green palette.
@@ -48,7 +59,7 @@ service-role key anywhere in this app, and none should be added to a `NEXT_PUBLI
 | Moderation | `report_listing()`, `moderate_report()` (hold / release / cancel / dismiss) |
 | Notifications | In-app rows written by the same transactions; bell in the dashboard header. Rows double as an outbox for email (see below) |
 | Reminders | `pg_cron` runs `send_due_reminders()` every 10 minutes: one pickup reminder per confirmed claim (both sides), one "closes soon" warning per unclaimed listing |
-| AI drafts | `POST /api/ai/listing-draft`: signed-in donor only, 10/hour and 40/day per user (enforced in the database), only food facts sent, output validated, labelled as a draft and confirmed by the donor. Without `ANTHROPIC_API_KEY` the form falls back to a template |
+| AI drafts | `POST /api/ai/listing-draft`: signed-in donor only, 10/hour and 40/day per user (enforced in the database), only food facts sent, output validated, labelled as a draft and confirmed by the donor. Without `GEMINI_API_KEY` the form falls back to a template |
 | Audit | Every sensitive function writes `audit_logs`; the table is append-only (trigger) and admin-read-only (RLS) |
 | Impact | `impact_by_unit()`, `rescued_by_month()`, `public_impact_totals()` — from pickup/distribution records, per unit |
 | Expiry | `pg_cron` runs `expire_due_donations()` every 10 minutes |
@@ -101,8 +112,8 @@ src/
 Add a server-only key to `.env.local` (never `NEXT_PUBLIC_`):
 
 ```
-ANTHROPIC_API_KEY=sk-ant-...
-AI_MODEL=claude-haiku-5-5   # optional
+GEMINI_API_KEY=your_server_only_key
+AI_MODEL=gemini-3.6-flash   # optional
 ```
 
 Restart `npm run dev`. On Vercel, add the same variables in Project → Settings → Environment Variables.
