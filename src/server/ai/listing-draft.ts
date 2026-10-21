@@ -77,27 +77,50 @@ export interface ProviderOptions {
   timeoutMs?: number;
 }
 
-/** Calls the Anthropic Messages API from the server. The key never reaches the browser. */
+/** Calls the Google Gemini API from the server. The key never reaches the browser. */
 export async function generateListingDraft(facts: ListingFacts, opts: ProviderOptions): Promise<DraftResult> {
   const doFetch = opts.fetchImpl ?? fetch;
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), opts.timeoutMs ?? 15000);
   try {
-    const res = await doFetch("https://api.anthropic.com/v1/messages", {
+    const model = encodeURIComponent(opts.model);
+    const res = await doFetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
       method: "POST",
       signal: controller.signal,
-      headers: { "content-type": "application/json", "x-api-key": opts.apiKey, "anthropic-version": "2023-06-01" },
+      headers: {
+        "content-type": "application/json",
+        "x-goog-api-key": opts.apiKey,
+      },
       body: JSON.stringify({
-        model: opts.model,
-        max_tokens: 300,
-        system: SYSTEM_PROMPT,
-        messages: [{ role: "user", content: buildUserMessage(facts) }],
+        systemInstruction: {
+          parts: [{ text: SYSTEM_PROMPT }],
+        },
+        contents: [
+          {
+            role: "user",
+            parts: [{ text: buildUserMessage(facts) }],
+          },
+        ],
+        generationConfig: {
+          maxOutputTokens: 300,
+          responseMimeType: "application/json",
+        },
       }),
     });
+
     if (res.status === 429) return { ok: false, reason: "rate_limited_by_provider" };
     if (!res.ok) return { ok: false, reason: "provider_error" };
-    const body = (await res.json()) as { content?: { type: string; text?: string }[] };
-    const text = (body.content ?? []).filter((c) => c.type === "text").map((c) => c.text ?? "").join("");
+
+    const body = (await res.json()) as {
+      candidates?: Array<{
+        content?: { parts?: Array<{ text?: string }> };
+      }>;
+    };
+    const text = (body.candidates ?? [])
+      .flatMap((candidate) => candidate.content?.parts ?? [])
+      .map((part) => part.text ?? "")
+      .join("");
+
     return parseDraft(text, facts);
   } catch (e) {
     return { ok: false, reason: (e as Error)?.name === "AbortError" ? "timeout" : "provider_error" };
