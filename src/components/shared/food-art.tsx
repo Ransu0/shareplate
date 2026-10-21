@@ -3,6 +3,7 @@
   When Supabase Storage is wired, render the uploaded photo when
   donation.image_path is set and fall back to this art otherwise.
 */
+import Image from "next/image";
 import type { CategorySlug } from "@/types/domain";
 import { cn } from "@/lib/utils";
 
@@ -172,20 +173,24 @@ const ART: Record<CategorySlug, () => React.ReactElement> = {
   beverages: Beverages,
 };
 
-export function FoodArt({ category, className, variant = 0 }: { category: CategorySlug; className?: string; variant?: number }) {
-  const Art = ART[category];
-  const flip = variant % 2 === 1;
+export const FOOD_FALLBACK: Record<CategorySlug, string> = {
+  "prepared-meals": "/mock-food/prepared-meals.jpg",
+  bakery: "/mock-food/bakery.jpg",
+  produce: "/mock-food/produce.jpg",
+  dairy: "/mock-food/dairy.jpg",
+  packaged: "/mock-food/packaged.jpg",
+  beverages: "/mock-food/beverages.jpg",
+};
+
+export function FoodArt({ category, className }: { category: CategorySlug; className?: string; variant?: number }) {
   return (
-    <svg viewBox="0 0 320 200" className={cn("h-full w-full", className)} role="img" aria-label={`${category} illustration`} preserveAspectRatio="xMidYMid slice">
-      <rect width="320" height="200" fill={TINT[category]} />
-      <g fill="#ffffff" opacity=".5">
-        <circle cx="290" cy="24" r="36" />
-        <circle cx="20" cy="190" r="44" />
-      </g>
-      <g transform={flip ? "translate(320 0) scale(-1 1)" : undefined}>
-        <Art />
-      </g>
-    </svg>
+    <Image
+      src={FOOD_FALLBACK[category]}
+      alt={`${category.replace("-", " ")} food`}
+      width={1024}
+      height={576}
+      className={cn("h-full w-full object-cover", className)}
+    />
   );
 }
 
