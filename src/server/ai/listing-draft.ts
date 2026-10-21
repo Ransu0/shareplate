@@ -90,7 +90,6 @@ export async function generateListingDraft(facts: ListingFacts, opts: ProviderOp
       body: JSON.stringify({
         model: opts.model,
         max_tokens: 300,
-        temperature: 0.4,
         system: SYSTEM_PROMPT,
         messages: [{ role: "user", content: buildUserMessage(facts) }],
       }),
