@@ -1,5 +1,6 @@
 import { useState } from "react";
 import {
+  Image,
   KeyboardAvoidingView,
   Platform,
   StyleSheet,
@@ -60,8 +61,8 @@ export default function LoginScreen() {
       behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
       <View style={styles.brand}>
-        <View style={styles.logoMark}><Text style={styles.logoLeaf}>♧</Text></View>
-        <Text style={styles.title}>SharePlate</Text>
+        <Image source={require("../assets/brand/icon-mark.png")} style={styles.logoMark} resizeMode="contain" accessibilityLabel="SharePlate emblem" />
+        <Image source={require("../assets/brand/wordmark.png")} style={styles.wordmark} resizeMode="contain" accessibilityLabel="SharePlate" />
         <Text style={styles.subtitle}>
           Rescue good food and connect it with communities that need it.
         </Text>
@@ -106,17 +107,8 @@ export default function LoginScreen() {
 const styles = StyleSheet.create({
   page: { flex: 1, justifyContent: "center", padding: 22, backgroundColor: colors.background },
   brand: { alignItems: "center", marginBottom: 30 },
-  logoMark: {
-    width: 76,
-    height: 76,
-    borderRadius: 25,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: colors.primary,
-    marginBottom: 12,
-  },
-  logoLeaf: { color: "#FFFFFF", fontSize: 36 },
-  title: { fontSize: 32, fontWeight: "800", color: colors.text },
+  logoMark: { width: 82, height: 82, marginBottom: 5 },
+  wordmark: { width: 230, height: 74 },
   subtitle: { marginTop: 9, maxWidth: 310, textAlign: "center", fontSize: 14, color: colors.muted, lineHeight: 22 },
   card: { padding: 21, borderWidth: 1, borderColor: colors.border, borderRadius: 25, backgroundColor: colors.surface, shadowColor: "#193923", shadowOpacity: 0.06, shadowRadius: 20, shadowOffset: { width: 0, height: 7 }, elevation: 3 },
   heading: { fontSize: 23, fontWeight: "800", color: colors.text },
