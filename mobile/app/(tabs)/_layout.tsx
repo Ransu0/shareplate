@@ -1,11 +1,16 @@
 import { Tabs } from "expo-router";
-import { Text } from "react-native";
+import { Text, View } from "react-native";
 
 import { ViewerProvider } from "@/lib/viewer";
 import { colors } from "@/constants/theme";
 
 function Icon({ label, focused }: { label: string; focused: boolean }) {
-  return <Text style={{ fontSize: 16, opacity: focused ? 1 : 0.55 }}>{label}</Text>;
+  return (
+    <View style={{ width: 36, height: 29, alignItems: "center", justifyContent: "center", borderRadius: 11,
+      backgroundColor: focused ? colors.primaryLight : "transparent" }}>
+      <Text style={{ fontSize: 20, fontWeight: "800", color: focused ? colors.primaryDark : colors.subtle }}>{label}</Text>
+    </View>
+  );
 }
 
 export default function TabsLayout() {
@@ -15,8 +20,9 @@ export default function TabsLayout() {
         screenOptions={{
           headerShown: false,
           tabBarActiveTintColor: colors.primaryDark,
-          tabBarInactiveTintColor: colors.muted,
-          tabBarStyle: { height: 68, paddingTop: 7, paddingBottom: 8, borderTopColor: colors.border },
+          tabBarInactiveTintColor: colors.subtle,
+          tabBarLabelStyle: { fontSize: 11, fontWeight: "700", marginTop: 3 },
+          tabBarStyle: { height: 78, paddingTop: 9, paddingBottom: 10, borderTopColor: colors.border, backgroundColor: "#FFFFFF" },
         }}
       >
         <Tabs.Screen name="home" options={{ title: "Home", tabBarIcon: ({ focused }) => <Icon label="⌂" focused={focused} /> }} />
