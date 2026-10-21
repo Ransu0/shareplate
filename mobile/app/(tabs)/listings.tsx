@@ -14,7 +14,7 @@ import { useViewer } from "@/lib/viewer";
 import { colors } from "@/constants/theme";
 
 const CATEGORY_IMAGES = {
-  "prepared-meals": require("../../assets/mock-food/prepared-meals.jpg"),
+  "prepared-meals": require("../../assets/mock-food/chicken-adobo.png"),
   bakery: require("../../assets/mock-food/bakery.jpg"),
   produce: require("../../assets/mock-food/produce.jpg"),
   dairy: require("../../assets/mock-food/dairy.jpg"),
@@ -22,7 +22,10 @@ const CATEGORY_IMAGES = {
   beverages: require("../../assets/mock-food/beverages.jpg"),
 } as const;
 
-function categoryImage(category: string) {
+function categoryImage(category: string, index = 0) {
+  if (category === "prepared-meals" && index % 2 === 1) {
+    return require("../../assets/mock-food/pancit-canton.png");
+  }
   return CATEGORY_IMAGES[category as keyof typeof CATEGORY_IMAGES] ?? CATEGORY_IMAGES.packaged;
 }
 
@@ -157,11 +160,11 @@ export default function ListingsScreen() {
         if (filter === "all") return true;
         const history = ["CANCELLED", "EXPIRED", "COMPLETED"].includes(row.status);
         return filter === "history" ? history : !history;
-      }).map((row) => (
+      }).map((row, index) => (
         <Card key={row.id}>
           <View style={styles.foodArt}>
             <Image
-              source={row.imageUrl ? { uri: row.imageUrl } : categoryImage(row.category)}
+              source={row.imageUrl ? { uri: row.imageUrl } : categoryImage(row.category, index)}
               style={styles.foodImage}
               resizeMode="cover"
               accessibilityLabel={`${row.category.replace("-", " ")} food image`}
