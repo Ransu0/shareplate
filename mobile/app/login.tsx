@@ -1,17 +1,15 @@
 import { useState } from "react";
 import {
-  ActivityIndicator,
   KeyboardAvoidingView,
   Platform,
-  Pressable,
   StyleSheet,
   Text,
-  TextInput,
   View,
 } from "react-native";
 import { router } from "expo-router";
 
 import { colors } from "@/constants/theme";
+import { Button, Field } from "@/components/ui";
 import { supabase } from "@/lib/supabase";
 
 export default function LoginScreen() {
@@ -62,9 +60,7 @@ export default function LoginScreen() {
       behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
       <View style={styles.brand}>
-        <View style={styles.logoMark}>
-          <Text style={styles.logoLeaf}>●</Text>
-        </View>
+        <View style={styles.logoMark}><Text style={styles.logoLeaf}>♧</Text></View>
         <Text style={styles.title}>SharePlate</Text>
         <Text style={styles.subtitle}>
           Rescue good food and connect it with communities that need it.
@@ -73,15 +69,15 @@ export default function LoginScreen() {
 
       <View style={styles.card}>
         <Text style={styles.heading}>Welcome back</Text>
+        <Text style={styles.cardSubtitle}>Sign in to manage your food donations and requests.</Text>
 
         <Text style={styles.label}>Email</Text>
-        <TextInput
+        <Field
           autoCapitalize="none"
           autoComplete="email"
           keyboardType="email-address"
           onChangeText={setEmail}
           placeholder="you@example.com"
-          placeholderTextColor="#98A29A"
           style={styles.input}
           value={email}
         />
@@ -100,36 +96,32 @@ export default function LoginScreen() {
 
         {error ? <Text style={styles.error}>{error}</Text> : null}
 
-        <Pressable disabled={loading} onPress={() => void signIn()} style={styles.button}>
-          {loading ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.buttonText}>Sign in</Text>}
-        </Pressable>
-
-        <Pressable onPress={() => router.push("/register")} style={styles.registerButton}>
-          <Text style={styles.registerText}>Create a SharePlate account</Text>
-        </Pressable>
+        <Button title="Sign in" loading={loading} onPress={() => void signIn()} />
+        <Button title="Create a SharePlate account" secondary onPress={() => router.push("/register")} />
       </View>
     </KeyboardAvoidingView>
   );
 }
 
 const styles = StyleSheet.create({
-  page: { flex: 1, justifyContent: "center", padding: 24, backgroundColor: colors.background },
-  brand: { alignItems: "center", marginBottom: 28 },
+  page: { flex: 1, justifyContent: "center", padding: 22, backgroundColor: colors.background },
+  brand: { alignItems: "center", marginBottom: 30 },
   logoMark: {
-    width: 62,
-    height: 62,
-    borderRadius: 31,
+    width: 76,
+    height: 76,
+    borderRadius: 25,
     alignItems: "center",
     justifyContent: "center",
     backgroundColor: colors.primary,
     marginBottom: 12,
   },
-  logoLeaf: { color: "#FFFFFF", fontSize: 28 },
-  title: { fontSize: 30, fontWeight: "800", color: colors.text },
-  subtitle: { marginTop: 8, maxWidth: 320, textAlign: "center", color: colors.muted, lineHeight: 20 },
-  card: { padding: 20, borderWidth: 1, borderColor: colors.border, borderRadius: 20, backgroundColor: colors.surface },
-  heading: { marginBottom: 18, fontSize: 21, fontWeight: "700", color: colors.text },
-  label: { marginBottom: 7, fontSize: 13, fontWeight: "600", color: colors.text },
+  logoLeaf: { color: "#FFFFFF", fontSize: 36 },
+  title: { fontSize: 32, fontWeight: "800", color: colors.text },
+  subtitle: { marginTop: 9, maxWidth: 310, textAlign: "center", fontSize: 14, color: colors.muted, lineHeight: 22 },
+  card: { padding: 21, borderWidth: 1, borderColor: colors.border, borderRadius: 25, backgroundColor: colors.surface, shadowColor: "#193923", shadowOpacity: 0.06, shadowRadius: 20, shadowOffset: { width: 0, height: 7 }, elevation: 3 },
+  heading: { fontSize: 23, fontWeight: "800", color: colors.text },
+  cardSubtitle: { marginTop: 7, marginBottom: 17, fontSize: 13, lineHeight: 20, color: colors.muted },
+  label: { marginTop: 12, fontSize: 14, fontWeight: "700", color: colors.text },
   input: {
     height: 50,
     marginBottom: 15,
