@@ -3,13 +3,12 @@
 <!-- latest-android-build:start -->
 ## Latest Android Preview Build
 
-A new APK is generated automatically after successful CI on `main`.
+**Newest EAS build:** [c8d598ba-f758-4a69-835a-b9cb1233d81e](https://expo.dev/accounts/ransu01s-team/projects/shareplate/builds/c8d598ba-f758-4a69-835a-b9cb1233d81e)
 
-**Latest build:** The link will appear here after the next successful EAS preview build.
+**APK:** [Download the latest Android preview APK](https://expo.dev/artifacts/eas/5xNgMB95iYtVk4db9z61Jb1b5WQpYxRTX5hZZUXwwdM.apk)
 
 _This section is updated automatically after each successful EAS preview build._
 <!-- latest-android-build:end -->
-
 
 Community food rescue platform, built per the *SharePlate System Architecture Plan*.
 Next.js (App Router) + Tailwind + shadcn/ui-style components on **Supabase**
