@@ -269,7 +269,9 @@ export function Logo({ className, light = false }: { className?: string; light?:
     <span className={cn("inline-flex items-center font-bold tracking-tight", className)}>
       {light ? (
         <>
-          <img src="/brand/icon-mark.png" alt="" aria-hidden="true" width={36} height={36} className="size-9 shrink-0 object-contain" />
+          <span aria-hidden="true" className="relative inline-block size-10 shrink-0 overflow-hidden">
+            <img src="/brand/wordmark.png" alt="" width={2172} height={724} className="absolute max-w-none" style={{ width: 183, height: 61, left: -14, top: -10 }} />
+          </span>
           <span className="ml-2 text-xl text-white">SharePlate</span>
         </>
       ) : (
