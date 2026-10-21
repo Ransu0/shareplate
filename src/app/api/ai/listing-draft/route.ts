@@ -30,8 +30,8 @@ export async function POST(req: Request) {
   const membership = viewer.memberships.find((m) => m.org.id === orgId);
   if (!membership || membership.org.organization_type === "recipient") return fail(403, "not_authorized", "Only donor organizations can use listing drafts.");
 
-  const apiKey = process.env.ANTHROPIC_API_KEY;
-  const model = process.env.AI_MODEL || "claude-haiku-5-5";
+  const apiKey = process.env.GEMINI_API_KEY;
+  const model = process.env.AI_MODEL || "gemini-3.6-flash";
   if (!apiKey) return fail(503, "ai_unavailable", "AI drafts aren't set up on this server yet.");
 
   const supabase = await createClient();
