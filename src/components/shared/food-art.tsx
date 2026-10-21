@@ -267,12 +267,7 @@ export function HeroLettuce({ className }: { className?: string }) {
 export function Logo({ className, light = false }: { className?: string; light?: boolean }) {
   return (
     <span className={cn("inline-flex items-center gap-2 font-bold tracking-tight", className)}>
-      <svg viewBox="0 0 40 40" className="size-9" aria-hidden>
-        <circle cx="20" cy="20" r="19" fill={light ? "#ffffff" : "#1f8446"} />
-        <circle cx="20" cy="21" r="11" fill="none" stroke={light ? "#1f8446" : "#ffffff"} strokeWidth="2.5" />
-        <path d="M20 10c4 4 4 10 0 14-4-4-4-10 0-14Z" fill={light ? "#2a9d55" : "#c6e870"} />
-        <path d="M20 24v6" stroke={light ? "#1f8446" : "#ffffff"} strokeWidth="2.5" strokeLinecap="round" />
-      </svg>
+      <img src="/brand/icon-mark.png" alt="" aria-hidden="true" width={36} height={36} className="size-9 shrink-0 object-contain" />
       <span className={cn("text-xl", light ? "text-white" : "text-brand-900")}>SharePlate</span>
     </span>
   );
