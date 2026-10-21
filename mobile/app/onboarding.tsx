@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
-import { KeyboardAvoidingView, Platform, ScrollView, Text } from "react-native";
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from "react-native";
 import { router } from "expo-router";
 
 import { Button, Card, Field, PageTitle, commonStyles } from "@/components/ui";
 import { supabase } from "@/lib/supabase";
+import { colors } from "@/constants/theme";
 
 type OrgType = "donor" | "recipient";
 
@@ -18,6 +19,7 @@ export default function OnboardingScreen() {
   const [contactPhone, setContactPhone] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [step, setStep] = useState(1);
 
   useEffect(() => {
     supabase.auth.getUser().then(({ data }) => {
@@ -67,7 +69,8 @@ export default function OnboardingScreen() {
   return (
     <KeyboardAvoidingView style={commonStyles.screen} behavior={Platform.OS === "ios" ? "padding" : undefined}>
       <ScrollView contentContainerStyle={commonStyles.content} keyboardShouldPersistTaps="handled">
-        <PageTitle title="Organization setup" subtitle="Submit your organization for SharePlate verification." />
+        <PageTitle title="Set up organization" subtitle={`Step ${step} of 2 · Submit your organization for verification.`} />
+        <View style={styles.progressTrack}><View style={[styles.progressFill, { width: step === 1 ? "50%" : "100%" }]} /></View>
 
         <Card>
           <Text style={commonStyles.cardTitle}>{type === "donor" ? "Donor organization" : "Recipient organization"}</Text>
@@ -76,22 +79,42 @@ export default function OnboardingScreen() {
           </Text>
         </Card>
 
-        <Field value={name} onChangeText={setName} placeholder="Organization name" />
-        <Field value={city} onChangeText={setCity} placeholder="City" />
-        <Field value={barangay} onChangeText={setBarangay} placeholder="Barangay" />
-        <Field value={address} onChangeText={setAddress} placeholder="Address" />
-        <Field value={contactName} onChangeText={setContactName} placeholder="Contact person" />
-        <Field value={contactPhone} onChangeText={setContactPhone} placeholder="Contact number" keyboardType="phone-pad" />
-        <Field value={about} onChangeText={setAbout} placeholder="About the organization" multiline />
+        {step === 1 ? (
+          <Card>
+            <Text style={commonStyles.cardTitle}>Organization details</Text>
+            <Field value={name} onChangeText={setName} placeholder="Organization name" />
+            <Field value={city} onChangeText={setCity} placeholder="City" />
+            <Field value={barangay} onChangeText={setBarangay} placeholder="Barangay" />
+            <Field value={address} onChangeText={setAddress} placeholder="Street address" />
+            <Button title="Continue to contact details" onPress={() => {
+              if (name.trim().length < 2 || city.trim().length < 2 || !barangay.trim()) {
+                setError("Enter the organization name, city, and barangay."); return;
+              }
+              setError(""); setStep(2);
+            }} />
+          </Card>
+        ) : (
+          <Card>
+            <Text style={commonStyles.cardTitle}>Contact and background</Text>
+            <Field value={contactName} onChangeText={setContactName} placeholder="Contact person" />
+            <Field value={contactPhone} onChangeText={setContactPhone} placeholder="Contact number" keyboardType="phone-pad" />
+            <Field value={about} onChangeText={setAbout} placeholder="About the organization" multiline />
+          </Card>
+        )}
 
         <Text style={commonStyles.small}>
           Verification documents can still be attached from the web dashboard. The organization will start in pending status.
         </Text>
 
         {error ? <Text style={commonStyles.error}>{error}</Text> : null}
-        <Button title="Submit organization" loading={loading} onPress={() => void submit()} />
-        <Button title="Cancel" secondary onPress={() => router.replace("/(tabs)/home")} />
+        {step === 2 ? <Button title="Submit organization" loading={loading} onPress={() => void submit()} /> : null}
+        <Button title={step === 2 ? "Back to details" : "Cancel"} secondary onPress={() => step === 2 ? setStep(1) : router.replace("/(tabs)/home")} />
       </ScrollView>
     </KeyboardAvoidingView>
   );
 }
+
+const styles = StyleSheet.create({
+  progressTrack: { height: 8, borderRadius: 99, backgroundColor: "#E6EEE7", marginBottom: 21, overflow: "hidden" },
+  progressFill: { height: 8, borderRadius: 99, backgroundColor: colors.primary },
+});
