@@ -3,9 +3,9 @@
 <!-- latest-android-build:start -->
 ## Latest Android Preview Build
 
-**Newest EAS build:** [c8d598ba-f758-4a69-835a-b9cb1233d81e](https://expo.dev/accounts/ransu01s-team/projects/shareplate/builds/c8d598ba-f758-4a69-835a-b9cb1233d81e)
+**Newest EAS build:** [9f58607d-0299-480d-add7-044b3e65afca](https://expo.dev/accounts/ransu01s-team/projects/shareplate/builds/9f58607d-0299-480d-add7-044b3e65afca)
 
-**APK:** [Download the latest Android preview APK](https://expo.dev/artifacts/eas/5xNgMB95iYtVk4db9z61Jb1b5WQpYxRTX5hZZUXwwdM.apk)
+**APK:** [Download the latest Android preview APK](https://expo.dev/artifacts/eas/7Q3-EaPYu_7DhxgzjcqQYbx1Dm6l8U2MKVddWoq3Clg.apk)
 
 _This section is updated automatically after each successful EAS preview build._
 <!-- latest-android-build:end -->
