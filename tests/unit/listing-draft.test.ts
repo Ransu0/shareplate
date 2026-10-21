@@ -53,7 +53,7 @@ describe("generateListingDraft", () => {
     const res = await generateListingDraft(facts, { ...opts, fetchImpl });
     expect(res.ok).toBe(true);
     const [url, init] = fetchImpl.mock.calls[0] as unknown as [string, RequestInit];
-    expect(url).toBe("https://api.anthropic.com/v1/messages");
+    expect(url).toBe("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.6-flash:generateContent");
     expect((init.headers as Record<string, string>)["x-api-key"]).toBe("test-key");
     expect(JSON.parse(init.body as string).model).toBe("test-model");
   });
