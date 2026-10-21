@@ -27,19 +27,16 @@ jobs:
     timeout-minutes: 60
     env:
       EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
-      EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.EXPO_PUBLIC_SUPABASE_URL }}
-      EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
-      EXPO_PUBLIC_WEB_URL: https://shareplate-puce.vercel.app
     steps:
-      - name: Check EAS credentials and app environment
+      - name: Check Expo access token
         id: config
         shell: bash
         run: |
-          if [[ -n "$EXPO_TOKEN" && -n "$EXPO_PUBLIC_SUPABASE_URL" && -n "$EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY" ]]; then
+          if [[ -n "$EXPO_TOKEN" ]]; then
             echo "ready=true" >> "$GITHUB_OUTPUT"
           else
             echo "ready=false" >> "$GITHUB_OUTPUT"
-            echo "::warning::EAS APK build skipped. Add repository Actions secrets EXPO_TOKEN, EXPO_PUBLIC_SUPABASE_URL, and EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY."
+            echo "::warning::EAS APK build skipped. Add the repository Actions secret EXPO_TOKEN to enable builds."
           fi
 
       - uses: actions/checkout@v4
