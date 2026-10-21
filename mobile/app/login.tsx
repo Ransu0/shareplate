@@ -83,7 +83,7 @@ export default function LoginScreen() {
         />
 
         <Text style={styles.label}>Password</Text>
-        <TextInput
+        <Field
           autoCapitalize="none"
           autoComplete="password"
           onChangeText={setPassword}
