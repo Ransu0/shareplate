@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
 
 import { Badge, Button, Card, EmptyState, Field, PageTitle, commonStyles } from "@/components/ui";
 import {
@@ -24,6 +24,8 @@ export default function ListingsScreen() {
   const [title, setTitle] = useState("");
   const [quantity, setQuantity] = useState("10");
   const [pickupArea, setPickupArea] = useState("");
+  const [showForm, setShowForm] = useState(false);
+  const [filter, setFilter] = useState<"all" | "active" | "history">("all");
 
   const load = useCallback(async () => {
     if (!org) return;
@@ -54,6 +56,7 @@ export default function ListingsScreen() {
       setTitle("");
       setQuantity("10");
       setPickupArea("");
+      setShowForm(false);
       await load();
     } catch (e) {
       setError(e instanceof Error ? e.message : "Could not create listing.");
@@ -107,12 +110,22 @@ export default function ListingsScreen() {
     >
       <PageTitle
         title={isDonor ? "Your listings" : "Available food"}
-        subtitle={isDonor ? "Publish and manage donations." : "Browse verified donor listings and request available food."}
+        subtitle={isDonor ? "Manage food posts and coordinate pickup." : "Discover good food from verified donors."}
       />
 
+      <View style={styles.segment}>
+        {(["all", "active", "history"] as const).map((option) => (
+          <Pressable key={option} onPress={() => setFilter(option)} style={[styles.segmentItem, filter === option && styles.segmentSelected]}>
+            <Text style={[styles.segmentText, filter === option && styles.segmentTextSelected]}>
+              {option === "all" ? "All" : option === "active" ? "Active" : "History"}
+            </Text>
+          </Pressable>
+        ))}
+      </View>
+      {isDonor ? <Button title={showForm ? "Hide quick publish" : "+ New food listing"} onPress={() => setShowForm(!showForm)} /> : null}
       {error ? <Text style={commonStyles.error}>{error}</Text> : null}
 
-      {isDonor ? (
+      {isDonor && showForm ? (
         <Card>
           <Text style={commonStyles.cardTitle}>Quick publish</Text>
           <Text style={commonStyles.body}>Creates a packaged-food listing with a four-hour pickup deadline.</Text>
@@ -127,18 +140,23 @@ export default function ListingsScreen() {
         <EmptyState title="Nothing here yet" body={isDonor ? "Publish your first donation." : "No open donations are available right now."} />
       ) : null}
 
-      {rows.map((row) => (
+      {rows.filter((row) => {
+        if (filter === "all") return true;
+        const history = ["CANCELLED", "EXPIRED", "COMPLETED"].includes(row.status);
+        return filter === "history" ? history : !history;
+      }).map((row) => (
         <Card key={row.id}>
+          <View style={styles.foodArt}><Text style={styles.foodEmoji}>🥗</Text></View>
           <View style={commonStyles.between}>
             <Text style={[commonStyles.cardTitle, { flex: 1 }]}>{row.title}</Text>
-            <Badge>{row.status.replaceAll("_", " ")}</Badge>
+            <Badge tone={["CANCELLED", "EXPIRED"].includes(row.status) ? "red" : row.status.includes("RESERVED") ? "amber" : row.status === "COMPLETED" ? "gray" : "green"}>{row.status.replaceAll("_", " ")}</Badge>
           </View>
           <Text style={styles.quantity}>
             {isDonor ? row.quantity_total : row.available ?? row.quantity_total} {row.unit}
           </Text>
           {!isDonor && row.organization ? <Text style={commonStyles.body}>{row.organization.name}</Text> : null}
-          <Text style={commonStyles.body}>{row.pickup_area}</Text>
-          <Text style={commonStyles.small}>Deadline: {new Date(row.pickup_deadline).toLocaleString()}</Text>
+          <Text style={styles.location}>⌖  {row.pickup_area}</Text>
+          <Text style={styles.deadline}>◷  Pickup deadline: {new Date(row.pickup_deadline).toLocaleString()}</Text>
 
           {isDonor ? (
             <View>
@@ -167,5 +185,14 @@ export default function ListingsScreen() {
 }
 
 const styles = StyleSheet.create({
-  quantity: { marginTop: 10, fontSize: 18, fontWeight: "900", color: colors.primaryDark },
+  quantity: { marginTop: 10, marginBottom: 5, fontSize: 22, fontWeight: "800", color: colors.primaryDark },
+  foodArt: { height: 104, borderRadius: 18, backgroundColor: "#E8F5E9", justifyContent: "center", alignItems: "center", marginBottom: 14 },
+  foodEmoji: { fontSize: 43 },
+  location: { marginTop: 9, fontSize: 14, color: colors.muted },
+  deadline: { marginVertical: 8, fontSize: 12, lineHeight: 19, color: colors.muted },
+  segment: { flexDirection: "row", padding: 4, backgroundColor: "#EDF3EE", borderRadius: 16, marginBottom: 15, gap: 4 },
+  segmentItem: { flex: 1, minHeight: 41, borderRadius: 12, justifyContent: "center", alignItems: "center" },
+  segmentSelected: { backgroundColor: "#FFFFFF", elevation: 1 },
+  segmentText: { fontSize: 13, fontWeight: "700", color: colors.muted },
+  segmentTextSelected: { color: colors.primaryDark },
 });
