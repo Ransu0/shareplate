@@ -33,6 +33,10 @@ export default async function EmailVerifiedPage({
         <Link href={next}>Continue to setup</Link>
       </Button>
 
+      <Button asChild variant="outline" size="lg" className="mt-3 w-full">
+        <a href="shareplate://auth/confirmed">Open SharePlate app</a>
+      </Button>
+
       <style>{`
         @keyframes verified-pop {
           0% { transform: scale(.55); opacity: 0; }

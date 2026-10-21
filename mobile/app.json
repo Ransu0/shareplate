@@ -1,0 +1,30 @@
+{
+  "expo": {
+    "name": "SharePlate",
+    "slug": "shareplate",
+    "scheme": "shareplate",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "plugins": [
+      "expo-router"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.shareplate.mobile"
+    },
+    "android": {
+      "package": "com.shareplate.mobile"
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "149059b3-1edc-4db8-bdb0-a9b6b3cfdd70"
+      }
+    },
+    "owner": "ransu01s-team"
+  }
+}
