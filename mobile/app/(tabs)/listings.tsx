@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Image, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
 
 import { Badge, Button, Card, EmptyState, Field, PageTitle, commonStyles } from "@/components/ui";
 import {
@@ -12,6 +12,22 @@ import {
 } from "@/lib/data";
 import { useViewer } from "@/lib/viewer";
 import { colors } from "@/constants/theme";
+
+const CATEGORY_IMAGES = {
+  "prepared-meals": require("../../assets/mock-food/chicken-adobo.png"),
+  bakery: require("../../assets/mock-food/bakery.jpg"),
+  produce: require("../../assets/mock-food/produce.jpg"),
+  dairy: require("../../assets/mock-food/dairy.jpg"),
+  packaged: require("../../assets/mock-food/packaged.jpg"),
+  beverages: require("../../assets/mock-food/beverages.jpg"),
+} as const;
+
+function categoryImage(category: string, index = 0) {
+  if (category === "prepared-meals" && index % 2 === 1) {
+    return require("../../assets/mock-food/pancit-canton.png");
+  }
+  return CATEGORY_IMAGES[category as keyof typeof CATEGORY_IMAGES] ?? CATEGORY_IMAGES.packaged;
+}
 
 export default function ListingsScreen() {
   const viewer = useViewer();
@@ -144,9 +160,16 @@ export default function ListingsScreen() {
         if (filter === "all") return true;
         const history = ["CANCELLED", "EXPIRED", "COMPLETED"].includes(row.status);
         return filter === "history" ? history : !history;
-      }).map((row) => (
+      }).map((row, index) => (
         <Card key={row.id}>
-          <View style={styles.foodArt}><Text style={styles.foodEmoji}>🥗</Text></View>
+          <View style={styles.foodArt}>
+            <Image
+              source={row.imageUrl ? { uri: row.imageUrl } : categoryImage(row.category, index)}
+              style={styles.foodImage}
+              resizeMode="cover"
+              accessibilityLabel={`${row.category.replace("-", " ")} food image`}
+            />
+          </View>
           <View style={commonStyles.between}>
             <Text style={[commonStyles.cardTitle, { flex: 1 }]}>{row.title}</Text>
             <Badge tone={["CANCELLED", "EXPIRED"].includes(row.status) ? "red" : row.status.includes("RESERVED") ? "amber" : row.status === "COMPLETED" ? "gray" : "green"}>{row.status.replaceAll("_", " ")}</Badge>
@@ -186,8 +209,8 @@ export default function ListingsScreen() {
 
 const styles = StyleSheet.create({
   quantity: { marginTop: 10, marginBottom: 5, fontSize: 22, fontWeight: "800", color: colors.primaryDark },
-  foodArt: { height: 104, borderRadius: 18, backgroundColor: "#E8F5E9", justifyContent: "center", alignItems: "center", marginBottom: 14 },
-  foodEmoji: { fontSize: 43 },
+  foodArt: { height: 146, borderRadius: 18, backgroundColor: "#E8F5E9", overflow: "hidden", marginBottom: 14 },
+  foodImage: { width: "100%", height: "100%" },
   location: { marginTop: 9, fontSize: 14, color: colors.muted },
   deadline: { marginVertical: 8, fontSize: 12, lineHeight: 19, color: colors.muted },
   segment: { flexDirection: "row", padding: 4, backgroundColor: "#EDF3EE", borderRadius: 16, marginBottom: 15, gap: 4 },
