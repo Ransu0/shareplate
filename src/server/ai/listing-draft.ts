@@ -51,7 +51,7 @@ export function buildUserMessage(f: ListingFacts): string {
 const UNSUPPORTED = /\b(safe(ly)?( to eat)?|food[- ]?safe|guarantee[ds]?|inspected|certified|approved by|fda|organic|halal|kosher|allergen[- ]?free|no allergens|gluten[- ]?free|sterile|hygienic)\b/i;
 const CONTACT = /(https?:\/\/|www\.|@[a-z0-9-]+\.[a-z]|\+?\d[\d\s-]{6,}\d)/i;
 
-const outputSchema = z.object({ description: z.string().trim().min(40).max(450) });
+const outputSchema = z.object({ description: z.string().trim().min(15).max(450) });
 
 /** Validate the model's text and turn it into the final description. */
 export function parseDraft(text: string, facts: ListingFacts): DraftResult {
@@ -104,6 +104,13 @@ export async function generateListingDraft(facts: ListingFacts, opts: ProviderOp
         generationConfig: {
           maxOutputTokens: 300,
           responseMimeType: "application/json",
+          responseSchema: {
+            type: "OBJECT",
+            properties: {
+              description: { type: "STRING" },
+            },
+            required: ["description"],
+          },
         },
       }),
     });
