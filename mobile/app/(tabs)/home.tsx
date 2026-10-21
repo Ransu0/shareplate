@@ -53,7 +53,7 @@ export default function HomeScreen() {
   return (
     <ScrollView style={commonStyles.screen} contentContainerStyle={commonStyles.content}
       refreshControl={<RefreshControl refreshing={viewer.loading} onRefresh={() => { void viewer.refresh(); void load(); }} />}>
-      <View style={styles.topBrand}><Image source={require("../../assets/brand/icon-mark.png")} style={styles.brandIcon} resizeMode="contain" accessibilityLabel="SharePlate emblem" /><Image source={require("../../assets/brand/wordmark.png")} style={styles.brandWordmark} resizeMode="contain" accessibilityLabel="SharePlate" /></View>
+      <View style={styles.topBrand}><Image source={require("../../assets/brand/wordmark.png")} style={styles.brandWordmark} resizeMode="contain" accessibilityLabel="SharePlate" /></View>
       <View style={styles.hero}>
         <Text style={styles.greeting}>Welcome back, {first}</Text>
         <Text style={styles.org}>{org?.name ?? "SharePlate"}</Text>
@@ -144,8 +144,7 @@ export default function HomeScreen() {
 
 const styles = StyleSheet.create({
   topBrand: { flexDirection: "row", alignItems: "center", gap: 6, marginBottom: 16 },
-  brandIcon: { width: 38, height: 38 },
-  brandWordmark: { width: 132, height: 48 },
+  brandWordmark: { width: 172, height: 58 },
   hero: { padding: 22, borderRadius: 27, backgroundColor: colors.primary, marginBottom: 20, overflow: "hidden", minHeight: 154,
     shadowColor: colors.primary, shadowOpacity: 0.17, shadowRadius: 20, shadowOffset: { width: 0, height: 8 }, elevation: 3 },
   greeting: { color: "#EAF9EE", fontSize: 14, fontWeight: "600", zIndex: 1 },
