@@ -81,7 +81,7 @@ export default function RegisterScreen() {
   return (
     <KeyboardAvoidingView style={commonStyles.screen} behavior={Platform.OS === "ios" ? "padding" : undefined}>
       <ScrollView contentContainerStyle={commonStyles.content} keyboardShouldPersistTaps="handled">
-        <View style={styles.brand}><Image source={require("../assets/brand/icon-mark.png")} style={styles.logoMark} resizeMode="contain" accessibilityLabel="SharePlate emblem" /><Image source={require("../assets/brand/wordmark.png")} style={styles.brandWordmark} resizeMode="contain" accessibilityLabel="SharePlate" /></View>
+        <View style={styles.brand}><Image source={require("../assets/brand/wordmark.png")} style={styles.brandWordmark} resizeMode="contain" accessibilityLabel="SharePlate" /></View>
         <PageTitle title="Create your account" subtitle="Choose how your organization will use SharePlate." />
 
         <Text style={styles.label}>Your name</Text>
@@ -137,8 +137,7 @@ export default function RegisterScreen() {
 const styles = StyleSheet.create({
   label: { marginTop: 16, fontSize: 14, fontWeight: "700", color: colors.text },
   brand: { flexDirection: "row", alignItems: "center", gap: 10, marginBottom: 26 },
-  logoMark: { width: 44, height: 44 },
-  brandWordmark: { width: 145, height: 54 },
+  brandWordmark: { width: 190, height: 66 },
   roleRow: { flexDirection: "row", gap: 12, marginTop: 11 },
   roleCard: {
     flex: 1,
