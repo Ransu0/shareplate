@@ -266,14 +266,17 @@ export function HeroLettuce({ className }: { className?: string }) {
 
 export function Logo({ className, light = false }: { className?: string; light?: boolean }) {
   return (
-    <span className={cn("inline-flex items-center gap-2 font-bold tracking-tight", className)}>
-      <svg viewBox="0 0 40 40" className="size-9" aria-hidden>
-        <circle cx="20" cy="20" r="19" fill={light ? "#ffffff" : "#1f8446"} />
-        <circle cx="20" cy="21" r="11" fill="none" stroke={light ? "#1f8446" : "#ffffff"} strokeWidth="2.5" />
-        <path d="M20 10c4 4 4 10 0 14-4-4-4-10 0-14Z" fill={light ? "#2a9d55" : "#c6e870"} />
-        <path d="M20 24v6" stroke={light ? "#1f8446" : "#ffffff"} strokeWidth="2.5" strokeLinecap="round" />
-      </svg>
-      <span className={cn("text-xl", light ? "text-white" : "text-brand-900")}>SharePlate</span>
+    <span className={cn("inline-flex items-center font-bold tracking-tight", className)}>
+      {light ? (
+        <>
+          <span aria-hidden="true" className="relative inline-block size-10 shrink-0 overflow-hidden">
+            <img src="/brand/wordmark.png" alt="" width={2172} height={724} className="absolute max-w-none" style={{ width: 183, height: 61, left: -14, top: -10 }} />
+          </span>
+          <span className="ml-2 text-xl text-white">SharePlate</span>
+        </>
+      ) : (
+        <img src="/brand/wordmark.png" alt="SharePlate" width={200} height={56} className="h-14 w-[200px] object-contain" />
+      )}
     </span>
   );
 }

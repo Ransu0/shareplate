@@ -1,5 +1,6 @@
 import { useState } from "react";
 import {
+  Image,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -80,7 +81,7 @@ export default function RegisterScreen() {
   return (
     <KeyboardAvoidingView style={commonStyles.screen} behavior={Platform.OS === "ios" ? "padding" : undefined}>
       <ScrollView contentContainerStyle={commonStyles.content} keyboardShouldPersistTaps="handled">
-        <View style={styles.brand}><View style={styles.logoMark}><Text style={styles.logoText}>♧</Text></View><Text style={styles.brandName}>SharePlate</Text></View>
+        <View style={styles.brand}><Image source={require("../assets/brand/wordmark.png")} style={styles.brandWordmark} resizeMode="contain" accessibilityLabel="SharePlate" /></View>
         <PageTitle title="Create your account" subtitle="Choose how your organization will use SharePlate." />
 
         <Text style={styles.label}>Your name</Text>
@@ -136,9 +137,7 @@ export default function RegisterScreen() {
 const styles = StyleSheet.create({
   label: { marginTop: 16, fontSize: 14, fontWeight: "700", color: colors.text },
   brand: { flexDirection: "row", alignItems: "center", gap: 10, marginBottom: 26 },
-  logoMark: { width: 40, height: 40, backgroundColor: colors.primary, borderRadius: 14, alignItems: "center", justifyContent: "center" },
-  logoText: { fontSize: 21, fontWeight: "800", color: "#FFFFFF" },
-  brandName: { fontSize: 19, fontWeight: "800", color: colors.text },
+  brandWordmark: { width: 190, height: 66 },
   roleRow: { flexDirection: "row", gap: 12, marginTop: 11 },
   roleCard: {
     flex: 1,
