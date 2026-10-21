@@ -14,6 +14,8 @@ export type DonationRow = {
   closed_at: string | null;
   organization?: { name: string; city: string; barangay: string } | null;
   available?: number;
+  imageUrl?: string | null;
+  donation_images?: Array<{ storage_path: string; sort_order: number }> | null;
 };
 
 export type ClaimRow = {
@@ -40,6 +42,15 @@ export type NotificationRow = {
   created_at: string;
 };
 
+function firstImageUrl(row: DonationRow) {
+  const image = [...(row.donation_images ?? [])].sort((a, b) => a.sort_order - b.sort_order)[0];
+  return image ? supabase.storage.from("donation-images").getPublicUrl(image.storage_path).data.publicUrl : null;
+}
+
+function withImage(row: DonationRow): DonationRow {
+  return { ...row, imageUrl: firstImageUrl(row) };
+}
+
 function message(error: { message?: string; details?: string | null } | null) {
   return error?.details || error?.message || "Something went wrong.";
 }
@@ -47,7 +58,7 @@ function message(error: { message?: string; details?: string | null } | null) {
 export async function listOpenDonations(): Promise<DonationRow[]> {
   const { data, error } = await supabase
     .from("donations")
-    .select("id,donor_organization_id,title,description,category,quantity_total,unit,pickup_deadline,pickup_area,status,closed_at,organization:organizations!donations_donor_organization_id_fkey(name,city,barangay)")
+    .select("id,donor_organization_id,title,description,category,quantity_total,unit,pickup_deadline,pickup_area,status,closed_at,organization:organizations!donations_donor_organization_id_fkey(name,city,barangay),donation_images(storage_path,sort_order)")
     .in("status", ["PUBLISHED", "PARTIALLY_RESERVED"])
     .is("closed_at", null)
     .gt("pickup_deadline", new Date().toISOString())
@@ -61,18 +72,18 @@ export async function listOpenDonations(): Promise<DonationRow[]> {
   const byId = new Map<string, number>(
     (availability ?? []).map((row: any) => [String(row.donation_id), Number(row.available)] as [string, number]),
   );
-  return rows.map((row) => ({ ...row, available: byId.get(row.id) ?? Number(row.quantity_total) }));
+  return rows.map((row) => withImage({ ...row, available: byId.get(row.id) ?? Number(row.quantity_total) }));
 }
 
 export async function listDonorDonations(orgId: string): Promise<DonationRow[]> {
   const { data, error } = await supabase
     .from("donations")
-    .select("id,donor_organization_id,title,description,category,quantity_total,unit,pickup_deadline,pickup_area,status,closed_at")
+    .select("id,donor_organization_id,title,description,category,quantity_total,unit,pickup_deadline,pickup_area,status,closed_at,donation_images(storage_path,sort_order)")
     .eq("donor_organization_id", orgId)
     .order("created_at", { ascending: false })
     .limit(100);
   if (error) throw new Error(message(error));
-  return (data ?? []) as DonationRow[];
+  return ((data ?? []) as DonationRow[]).map(withImage);
 }
 
 export async function createQuickDonation(orgId: string, input: { title: string; quantity: number; pickupArea: string }) {
