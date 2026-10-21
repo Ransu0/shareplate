@@ -266,9 +266,15 @@ export function HeroLettuce({ className }: { className?: string }) {
 
 export function Logo({ className, light = false }: { className?: string; light?: boolean }) {
   return (
-    <span className={cn("inline-flex items-center gap-2 font-bold tracking-tight", className)}>
-      <img src="/brand/icon-mark.png" alt="" aria-hidden="true" width={36} height={36} className="size-9 shrink-0 object-contain" />
-      <span className={cn("text-xl", light ? "text-white" : "text-brand-900")}>SharePlate</span>
+    <span className={cn("inline-flex items-center font-bold tracking-tight", className)}>
+      {light ? (
+        <>
+          <img src="/brand/icon-mark.png" alt="" aria-hidden="true" width={36} height={36} className="size-9 shrink-0 object-contain" />
+          <span className="ml-2 text-xl text-white">SharePlate</span>
+        </>
+      ) : (
+        <img src="/brand/wordmark.png" alt="SharePlate" width={200} height={56} className="h-14 w-[200px] object-contain" />
+      )}
     </span>
   );
 }
