@@ -22,7 +22,7 @@ export default function IndexScreen() {
 
   return (
     <View style={styles.center}>
-      <Image source={require("../assets/brand/icon-mark.png")} style={styles.logo} resizeMode="contain" accessibilityLabel="SharePlate emblem" />
+      <Image source={require("../assets/brand/wordmark.png")} style={styles.logo} resizeMode="contain" accessibilityLabel="SharePlate" />
       <ActivityIndicator size="large" color={colors.primary} />
     </View>
   );
@@ -30,5 +30,5 @@ export default function IndexScreen() {
 
 const styles = StyleSheet.create({
   center: { flex: 1, alignItems: "center", justifyContent: "center", gap: 24, backgroundColor: colors.background },
-  logo: { width: 94, height: 94 },
+  logo: { width: 250, height: 100 },
 });
