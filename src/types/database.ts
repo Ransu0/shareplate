@@ -927,6 +927,7 @@ export type Database = {
         Returns: boolean
       }
       is_platform_admin: { Args: never; Returns: boolean }
+      is_volunteer: { Args: never; Returns: boolean }
       is_submitted_document: { Args: { p_path: string }; Returns: boolean }
       mark_ai_generation_reviewed: {
         Args: { p_donation: string; p_id: string }
@@ -986,6 +987,39 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      register_volunteer: {
+        Args: { p_availability?: string; p_barangay?: string; p_city: string }
+        Returns: undefined
+      }
+      get_delivery_tasks: {
+        Args: { p_task?: string }
+        Returns: {
+          claim_id: string
+          delivery_address: string | null
+          delivery_contact: string | null
+          delivery_phone: string | null
+          donor_name: string
+          pickup_address: string | null
+          pickup_area: string
+          pickup_contact: string | null
+          pickup_deadline: string
+          pickup_phone: string | null
+          pickup_window_start: string
+          quantity: number
+          recipient_name: string
+          status: string
+          task_id: string
+          title: string
+          unit: Database["public"]["Enums"]["quantity_unit"]
+          volunteer_id: string | null
+          volunteer_notes: string
+        }[]
+      }
+      accept_delivery_task: { Args: { p_task: string }; Returns: undefined }
+      update_delivery_task: {
+        Args: { p_notes?: string; p_status: string; p_task: string }
+        Returns: undefined
       }
       register_organization: {
         Args: {

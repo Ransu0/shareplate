@@ -2,14 +2,14 @@
 
 import Link from "next/link";
 import { useActionState, useState } from "react";
-import { Check, HandHeart, Loader2, MailCheck, Store } from "lucide-react";
+import { Check, HandHeart, Loader2, MailCheck, Store, Truck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/primitives";
 import { signUp, type AuthFormState } from "@/server/actions/auth";
 import { cn } from "@/lib/utils";
 import { SignupSteps } from "@/components/shared/signup-steps";
 
-type OrgType = "donor" | "recipient";
+type OrgType = "donor" | "recipient" | "volunteer";
 
 export function RegisterForm({ initialType }: { initialType: OrgType }) {
   const [type, setType] = useState<OrgType>(initialType);
@@ -25,7 +25,7 @@ export function RegisterForm({ initialType }: { initialType: OrgType }) {
           <MailCheck className="mx-auto mb-3 size-10 text-brand-600" />
           <h2 className="text-lg font-bold">Check your email</h2>
           <p className="mt-2 text-sm text-muted-foreground">{state.notice}</p>
-          <p className="mt-3 text-sm text-muted-foreground">Open the link in this browser. Then you&apos;ll add your organization&apos;s details and verification documents.</p>
+          <p className="mt-3 text-sm text-muted-foreground">Open the link in this browser. Then you&apos;ll finish setting up your SharePlate profile.</p>
           <p className="mt-6 text-xs text-muted-foreground">Wrong address? <button className="font-semibold text-brand-700 hover:underline cursor-pointer" onClick={() => location.reload()}>Start again</button></p>
         </div>
       </div>
@@ -34,17 +34,18 @@ export function RegisterForm({ initialType }: { initialType: OrgType }) {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold">Register your organization</h1>
-      <p className="mt-1 text-sm text-muted-foreground">Organizations are verified by an administrator before they can donate or claim.</p>
+      <h1 className="text-2xl font-bold">Join SharePlate</h1>
+      <p className="mt-1 text-sm text-muted-foreground">Register an organization or help deliver approved food claims as a volunteer.</p>
 
       <SignupSteps current={step === 1 ? 1 : 2} />
 
       {step === 1 ? (
         <div className="mt-8 space-y-4">
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid gap-3 sm:grid-cols-3">
             {[
               { v: "donor" as const, icon: Store, t: "I have surplus food", d: "Bakeries, restaurants, canteens, groceries, event organizers" },
               { v: "recipient" as const, icon: HandHeart, t: "I feed people in need", d: "Charities, shelters, community kitchens, NGOs" },
+              { v: "volunteer" as const, icon: Truck, t: "I can deliver food", d: "Individuals who can collect and deliver approved claims" },
             ].map((o) => (
               <button
                 type="button"
@@ -77,7 +78,7 @@ export function RegisterForm({ initialType }: { initialType: OrgType }) {
             <Button type="button" variant="outline" size="lg" onClick={() => setStep(1)}>Back</Button>
             <Button type="submit" size="lg" className="flex-1" disabled={pending}>{pending && <Loader2 className="animate-spin" />} Create account</Button>
           </div>
-          <p className="text-[11px] text-muted-foreground">This creates your account. After you confirm your email, you&apos;ll add your organization&apos;s details and verification documents.</p>
+          <p className="text-[11px] text-muted-foreground">After confirming your email, you&apos;ll finish your organization or volunteer profile.</p>
         </form>
       )}
 

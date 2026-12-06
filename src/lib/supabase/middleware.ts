@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import type { Database } from "@/types/database";
 
-const PROTECTED = ["/donor", "/recipient", "/admin", "/onboarding"];
+const PROTECTED = ["/donor", "/recipient", "/volunteer", "/admin", "/onboarding"];
 
 /* Refreshes the auth session cookie on every request and sends signed-out
    visitors away from dashboards. Role checks happen in each layout. */

@@ -55,6 +55,7 @@ service-role key anywhere in this app, and none should be added to a `NEXT_PUBLI
 | Upload checks | Bucket size/type limits, owner-only folders, and a server-side content check: each file's first bytes must really be JPEG/PNG/WebP (photos) or PDF/JPEG/PNG (documents), otherwise it is removed |
 | Claims | `create_claim()` locks the listing row, checks verification, deadline and availability, and honours an idempotency key |
 | Pickup & distribution | `record_pickup()` (partial allowed, one per claim), `mark_pickup_failed()`, `record_distribution()` (capped at what was collected, idempotent) |
+| Volunteer delivery | Individual volunteer profiles; confirmed claims create optional delivery tasks; volunteers can accept and update task progress, while exact addresses and contacts stay hidden until acceptance |
 | Moderation | `report_listing()`, `moderate_report()` (hold / release / cancel / dismiss) |
 | Notifications | In-app rows written by the same transactions; bell in the dashboard header. Rows double as an outbox for email (see below) |
 | Reminders | `pg_cron` runs `send_due_reminders()` every 10 minutes: one pickup reminder per confirmed claim (both sides), one "closes soon" warning per unclaimed listing |
@@ -75,13 +76,14 @@ supabase/
     20261020000005_public_impact.sql     homepage totals
     20261021000006_reminders_delivery_ai.sql  reminders job, email outbox, AI log + rate limit, upload cleanup
     20261021000007_email_delivery_schedule.sql  every-minute email delivery via pg_net
+    20261207000008_volunteer_delivery.sql  volunteer profiles, delivery tasks, privacy-safe task functions
   functions/deliver-notifications/       email worker (Edge Function, deployed)
   seed.sql                               fictional donors + listings (already applied)
   tests/db_rules_test.sql                43 rule checks; runs in a transaction and rolls back
   tests/db_reminders_ai_test.sql         18 checks for reminders, outbox and AI rate limit
 ```
 
-All seven migrations are applied to the live project. Run the test files from the SQL editor:
+The original seven migrations are applied to the live project. Apply the volunteer migration before using `/volunteer` against that project. Run the test files from the SQL editor:
 each block ends with an error message containing JSON like `{"total": 43, "passed": 43, "failures": []}`.
 That error is deliberate: it rolls back everything the test created.
 
@@ -91,7 +93,7 @@ That error is deliberate: it rolls back everything the test created.
 src/
   app/(public)        landing, listings, listing detail, about
   app/(auth)          login, register, onboarding
-  app/donor|recipient|admin   role dashboards (layouts call requireDonor/requireRecipient/requireAdmin)
+  app/donor|recipient|volunteer|admin   role dashboards with server-side role guards
   app/auth/callback   email confirmation handler
   middleware.ts       session refresh + dashboard guard
   server/auth         getViewer(), role guards

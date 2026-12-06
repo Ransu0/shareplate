@@ -18,9 +18,10 @@ export const getViewer = cache(async (): Promise<Viewer | null> => {
   const user = auth.user;
   if (!user) return null;
 
-  const [profileRes, adminRes, membershipRes] = await Promise.all([
+  const [profileRes, adminRes, volunteerRes, membershipRes] = await Promise.all([
     supabase.from("profiles").select("display_name, account_status").eq("id", user.id).maybeSingle(),
     supabase.from("platform_admins").select("user_id").eq("user_id", user.id).maybeSingle(),
+    supabase.rpc("is_volunteer"),
     supabase
       .from("organization_memberships")
       .select("role, organization:organizations(*)")
@@ -39,6 +40,7 @@ export const getViewer = cache(async (): Promise<Viewer | null> => {
     email: user.email ?? "",
     displayName: profileRes.data?.display_name ?? user.email?.split("@")[0] ?? "Member",
     isAdmin: Boolean(adminRes.data),
+    isVolunteer: volunteerRes.data === true,
     memberships,
   };
 });
@@ -50,6 +52,7 @@ export function homePathFor(v: Viewer | null): string {
   if (!v) return "/login";
   if (donorMemberships(v).length) return "/donor";
   if (recipientMemberships(v).length) return "/recipient";
+  if (v.isVolunteer) return "/volunteer";
   if (v.isAdmin) return "/admin";
   return "/onboarding";
 }
@@ -84,5 +87,11 @@ export async function requireRecipient(): Promise<{ viewer: Viewer; membership: 
 export async function requireAdmin(): Promise<Viewer> {
   const viewer = await requireViewer();
   if (!viewer.isAdmin) redirect(homePathFor(viewer));
+  return viewer;
+}
+
+export async function requireVolunteer(): Promise<Viewer> {
+  const viewer = await requireViewer();
+  if (!viewer.isVolunteer) redirect("/volunteer/setup");
   return viewer;
 }

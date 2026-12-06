@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { homePathFor, requireViewer } from "@/server/auth/context";
 import { OnboardingForm } from "./onboarding-form";
@@ -11,6 +12,7 @@ export default async function OnboardingPage({ searchParams }: { searchParams: P
   const { type } = await searchParams;
   const supabase = await createClient();
   const { data } = await supabase.auth.getUser();
+  if ((type ?? data.user?.user_metadata?.intended_org_type) === "volunteer" && !viewer.isVolunteer) redirect("/volunteer/setup");
   const intended = (type ?? data.user?.user_metadata?.intended_org_type) === "recipient" ? "recipient" : "donor";
 
   return (

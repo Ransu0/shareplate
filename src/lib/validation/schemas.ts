@@ -20,7 +20,19 @@ export const signUpSchema = z.object({
   displayName: z.string().trim().min(1, "Enter your name.").max(120),
   email: z.string().trim().email("Enter a valid email."),
   password: z.string().min(8, "Use at least 8 characters."),
-  orgType: z.enum(["donor", "recipient"]),
+  orgType: z.enum(["donor", "recipient", "volunteer"]),
+});
+
+export const volunteerProfileSchema = z.object({
+  city: z.string().trim().min(2, "Enter your city.").max(80),
+  barangay: z.string().trim().max(80).default(""),
+  availability: z.string().trim().max(300).default(""),
+});
+
+export const deliveryTaskUpdateSchema = z.object({
+  taskId: uuid,
+  status: z.enum(["PICKED_UP", "DELIVERED"]),
+  notes: trimmed(1000).default(""),
 });
 
 export const registerOrgSchema = z.object({

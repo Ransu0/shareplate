@@ -13,6 +13,9 @@ const FRIENDLY: Record<string, string> = {
   insufficient_quantity: "Not enough quantity left.",
   claim_already_open: "Your organization already has an open request for this listing.",
   rate_limited: "Too many requests. Please wait a bit and try again.",
+  task_unavailable: "Another volunteer has already accepted this task.",
+  invalid_delivery_transition: "This delivery task has already moved to another stage.",
+  invalid_volunteer_profile: "Check your volunteer profile details and try again.",
 };
 
 export function fromDbError(err: { message?: string; details?: string | null; code?: string } | null | undefined): ActionResult<never> {

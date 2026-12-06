@@ -46,5 +46,28 @@ export interface Viewer {
   email: string;
   displayName: string;
   isAdmin: boolean;
+  isVolunteer: boolean;
   memberships: Membership[];
+}
+
+export interface DeliveryTask {
+  task_id: string;
+  claim_id: string;
+  status: string;
+  title: string;
+  quantity: number;
+  unit: Unit;
+  pickup_area: string;
+  pickup_window_start: string;
+  pickup_deadline: string;
+  donor_name: string;
+  recipient_name: string;
+  volunteer_id: string | null;
+  pickup_address: string | null;
+  pickup_contact: string | null;
+  pickup_phone: string | null;
+  delivery_address: string | null;
+  delivery_contact: string | null;
+  delivery_phone: string | null;
+  volunteer_notes: string;
 }

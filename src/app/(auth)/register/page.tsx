@@ -9,5 +9,5 @@ export default async function RegisterPage({ searchParams }: { searchParams: Pro
   const { type } = await searchParams;
   const viewer = await getViewer();
   if (viewer) redirect(homePathFor(viewer));
-  return <RegisterForm initialType={type === "recipient" ? "recipient" : "donor"} />;
+  return <RegisterForm initialType={type === "recipient" || type === "volunteer" ? type : "donor"} />;
 }

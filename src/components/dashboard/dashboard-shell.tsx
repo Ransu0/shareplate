@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useState, useTransition } from "react";
 import {
   AlertTriangle, Bell, ClipboardCheck, FileClock, Flag, HandHeart, Home, LayoutDashboard, ListChecks, LogOut, Menu,
-  PackagePlus, Search, ShieldCheck, Soup, Store, X,
+  PackagePlus, Route, Search, ShieldCheck, Soup, Store, Truck, X,
 } from "lucide-react";
 import { Logo } from "@/components/shared/food-art";
 import { VerificationBadge } from "@/components/shared/status-badge";
@@ -18,7 +18,7 @@ import { markNotificationsRead } from "@/server/actions/admin";
 import { setActiveOrganization } from "@/server/actions/organizations";
 import type { AppNotification, Organization } from "@/types/domain";
 
-export type Role = "donor" | "recipient" | "admin";
+export type Role = "donor" | "recipient" | "volunteer" | "admin";
 
 const NAV: Record<Role, { href: string; label: string; icon: typeof Home }[]> = {
   donor: [
@@ -32,6 +32,10 @@ const NAV: Record<Role, { href: string; label: string; icon: typeof Home }[]> = 
     { href: "/listings", label: "Find Food", icon: Search },
     { href: "/recipient/claims", label: "My Claims & Pickups", icon: HandHeart },
     { href: "/recipient/distributions", label: "Distributions", icon: Soup },
+  ],
+  volunteer: [
+    { href: "/volunteer", label: "Overview", icon: LayoutDashboard },
+    { href: "/volunteer/tasks", label: "Delivery Tasks", icon: Route },
   ],
   admin: [
     { href: "/admin", label: "Overview", icon: LayoutDashboard },
@@ -81,8 +85,8 @@ export function DashboardShell({ role, user, org, orgOptions, otherRoles, notifi
           </div>
         ) : (
           <div className="flex items-center gap-3">
-            <span className="flex size-9 items-center justify-center rounded-full bg-brand-900 text-white"><ShieldCheck className="size-4" /></span>
-            <div><p className="text-sm font-semibold">Admin Console</p><p className="text-[11px] text-muted-foreground">Platform-wide access</p></div>
+            <span className="flex size-9 items-center justify-center rounded-full bg-brand-900 text-white">{role === "volunteer" ? <Truck className="size-4" /> : <ShieldCheck className="size-4" />}</span>
+            <div><p className="text-sm font-semibold">{role === "volunteer" ? "Volunteer" : "Admin Console"}</p><p className="text-[11px] text-muted-foreground">{role === "volunteer" ? "Individual delivery account" : "Platform-wide access"}</p></div>
           </div>
         )}
       </div>
@@ -154,7 +158,7 @@ export function DashboardShell({ role, user, org, orgOptions, otherRoles, notifi
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
                 <DropdownMenuLabel>{user.name}</DropdownMenuLabel>
-                <DropdownMenuItem asChild><Link href="/onboarding">Register another organization</Link></DropdownMenuItem>
+                <DropdownMenuItem asChild><Link href="/onboarding">Register an organization</Link></DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onSelect={() => start(() => signOut())}><LogOut /> Sign out</DropdownMenuItem>
               </DropdownMenuContent>

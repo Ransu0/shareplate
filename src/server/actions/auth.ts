@@ -23,12 +23,13 @@ export async function signIn(_prev: AuthFormState, formData: FormData): Promise<
     return { error: msg, email: parsed.data.email };
   }
   // Same client now carries the new session; work out where this user belongs.
-  const [admin, memberships] = await Promise.all([
+  const [admin, volunteer, memberships] = await Promise.all([
     supabase.from("platform_admins").select("user_id").eq("user_id", data.user.id).maybeSingle(),
+    supabase.rpc("is_volunteer"),
     supabase.from("organization_memberships").select("role, organization:organizations(*)").eq("user_id", data.user.id).eq("membership_status", "active"),
   ]);
   const home = homePathFor({
-    id: data.user.id, email: data.user.email ?? "", displayName: "", isAdmin: Boolean(admin.data),
+    id: data.user.id, email: data.user.email ?? "", displayName: "", isAdmin: Boolean(admin.data), isVolunteer: volunteer.data === true,
     memberships: (memberships.data ?? []).filter((m) => m.organization).map((m) => ({ role: m.role, org: decorateOrg(m.organization!) })),
   });
   redirect(safeNext(parsed.data.next) ?? home);
@@ -45,7 +46,7 @@ export async function signUp(_prev: AuthFormState, formData: FormData): Promise<
     password: parsed.data.password,
     options: {
       data: { display_name: parsed.data.displayName, intended_org_type: parsed.data.orgType },
-      emailRedirectTo: `${site}/auth/confirm?next=/onboarding`,
+      emailRedirectTo: `${site}/auth/confirm?next=${parsed.data.orgType === "volunteer" ? "/volunteer/setup" : "/onboarding"}`,
     },
   });
   if (error) {
@@ -55,7 +56,7 @@ export async function signUp(_prev: AuthFormState, formData: FormData): Promise<
   if (!data.session) {
     return { notice: `We sent a confirmation link to ${parsed.data.email}.`, email: parsed.data.email };
   }
-  redirect(`/onboarding?type=${parsed.data.orgType}`);
+  redirect(parsed.data.orgType === "volunteer" ? "/volunteer/setup" : `/onboarding?type=${parsed.data.orgType}`);
 }
 
 export async function signOut() {
