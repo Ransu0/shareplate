@@ -40,24 +40,33 @@ export function RegisterForm({ initialType }: { initialType: OrgType }) {
       <SignupSteps current={step === 1 ? 1 : 2} />
 
       {step === 1 ? (
-        <div className="mt-8 space-y-4">
+        <div className="mt-8 space-y-5 sm:relative sm:left-1/2 sm:w-[min(42rem,calc(100vw-5rem))] sm:-translate-x-1/2">
           <div className="grid gap-3 sm:grid-cols-3">
             {[
-              { v: "donor" as const, icon: Store, t: "I have surplus food", d: "Bakeries, restaurants, canteens, groceries, event organizers" },
-              { v: "recipient" as const, icon: HandHeart, t: "I feed people in need", d: "Charities, shelters, community kitchens, NGOs" },
-              { v: "volunteer" as const, icon: Truck, t: "I can deliver food", d: "Individuals who can collect and deliver approved claims" },
+              { v: "donor" as const, icon: Store, t: "I have surplus food", d: "Restaurants, bakeries, groceries, and food businesses" },
+              { v: "recipient" as const, icon: HandHeart, t: "I feed people in need", d: "Charities, shelters, community kitchens, and NGOs" },
+              { v: "volunteer" as const, icon: Truck, t: "I can deliver food", d: "Individuals who collect and deliver approved donations" },
             ].map((o) => (
               <button
                 type="button"
                 key={o.v}
                 onClick={() => setType(o.v)}
                 aria-pressed={type === o.v}
-                className={cn("relative rounded-xl border-2 p-4 text-left transition-colors cursor-pointer", type === o.v ? "border-brand-500 bg-brand-50" : "hover:bg-muted")}
+                className={cn(
+                  "group rounded-2xl border-2 p-4 text-left shadow-sm transition-all cursor-pointer hover:-translate-y-0.5 hover:border-brand-300 hover:shadow-md sm:min-h-48 sm:p-5",
+                  type === o.v ? "border-brand-500 bg-brand-50 ring-2 ring-brand-500/10" : "border-border bg-white hover:bg-brand-50/40",
+                )}
               >
-                {type === o.v && <Check className="absolute right-3 top-3 size-4 text-brand-600" />}
-                <o.icon className="mb-3 size-6 text-brand-600" />
-                <p className="text-sm font-semibold">{o.t}</p>
-                <p className="mt-1 text-xs text-muted-foreground">{o.d}</p>
+                <span className="flex items-start justify-between gap-3">
+                  <span className={cn("flex size-10 items-center justify-center rounded-xl transition-colors", type === o.v ? "bg-brand-500 text-white" : "bg-brand-50 text-brand-700 group-hover:bg-brand-100")}>
+                    <o.icon className="size-5" />
+                  </span>
+                  <span className={cn("flex size-6 items-center justify-center rounded-full border transition-colors", type === o.v ? "border-brand-500 bg-brand-500 text-white" : "border-border text-transparent")}>
+                    <Check className="size-3.5" />
+                  </span>
+                </span>
+                <span className="mt-4 block text-base font-semibold leading-snug">{o.t}</span>
+                <span className="mt-2 block text-xs leading-relaxed text-muted-foreground">{o.d}</span>
               </button>
             ))}
           </div>
